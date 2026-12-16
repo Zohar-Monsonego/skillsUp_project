@@ -8,6 +8,7 @@ import SkillProgress from "./SkillProgress.jsx";
 import styles from "./StudentDashboard.module.css";
 import Sidebar from "../../components/Sidebar.jsx";
 import { House } from "lucide-react";
+import EmptyState from "../../components/EmptyState.jsx";
 
 // TODO: replace this with the real page. For now it only shows that its parts load.
 export default function StudentDashboard() {
