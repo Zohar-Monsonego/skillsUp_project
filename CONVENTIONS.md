@@ -98,10 +98,10 @@
 // GET /api/programs/:id
 // PUT /api/programs/:id   body: { name, description, targetScore, published, topics }
 { _id, name, description, targetScore, joinCode, published,
-  topics: [{ _id, name, text, pdfUrl, questionsCount, skills: [{ _id, name }] }] }
+  topics: [{ _id, name, text, pdfUrl, pdfName, questionsCount, skills: [{ _id, name }] }] }
 
 // POST /api/programs/:id/topics/:topicId/pdf   form field: file
-{ pdfUrl }
+{ pdfUrl, pdfName}
 
 // POST /api/programs/:id/topics/:topicId/questions   form field: file
 { imported }
@@ -129,7 +129,7 @@
 { summary: { mastery, achievedSkills, totalSkills, average, quizzesCount },
   recommended: { programId, topicName, skill: { _id, name }, score, targetScore },
   programs: [{ _id, name, achievedSkills, totalSkills,
-    topics: [{ _id, name, score, text, pdfUrl, skills: [{ _id, name, score, status }] }] }] }
+    topics: [{ _id, name, score, text, pdfUrl, pdfName, skills: [{ _id, name, score, status }] }] }] }
 ```
 
 `recommended` הוא `null` כשאין מיומנות מתחת ליעד. כך גם `weakestSkill`.

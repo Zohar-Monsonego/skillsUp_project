@@ -4,5 +4,5 @@ import styles from './ProgramSummary.module.css';
 
 // TODO: Topics, skills, target score and number of questions.
 export default function ProgramSummary() {
-  return <section className={styles.root}>ProgramSummary</section>;
+  return <section className={styles.root}>Program Summary</section>;
 }
