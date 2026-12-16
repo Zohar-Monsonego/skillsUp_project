@@ -87,3 +87,39 @@ git push -u origin dev-a
 - במקום `dev-a` כל אחת כותבת את האות שלה: `dev-a`, `dev-b`, `dev-c`, `dev-d`.
 - לא עושות פוש ישיר ל-`main`. ממזגות ב-Pull Request, אחרי שחברה אחת ראתה את הקוד והוא רץ.
 - צריך לשנות קובץ של מפתחת אחרת? מבקשים ממנה.
+
+
+//חשוב (שילת יום א)
+
+## Demo Data
+
+To generate demo data, run:
+
+```bash
+cd server
+npm run seed
+```
+
+**Warning:** Run only against a dedicated test database. The seed script deletes existing users, programs, questions and results.
+
+### Demo Accounts
+
+| Role | Email |
+|---|---|
+| Teacher | teacher@skillsup.com |
+| Student | shilat@skillsup.com |
+| Student | zoar@skillsup.com |
+| Student | hodaya@skillsup.com |
+| Student | tair@skillsup.com |
+| Student | shira@skillsup.com |
+
+**Demo password:** `Demo1234!`
+
+**Program:** Cyber Training
+
+**Join code:** `CYB-7K42`
+
+### Question Import Fixtures
+
+- `server/seed/valid-questions.json` – valid questions.
+- `server/seed/invalid-questions.json` – validation error scenarios.
