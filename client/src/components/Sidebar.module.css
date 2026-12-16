@@ -34,6 +34,42 @@
   color: var(--color-text);
 }
 
+.logo {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.logo_text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+
+.skills_style {
+  font-size: var(--text-h2);
+  font-weight: 600;
+}
+.up_style {
+  color: var(--color-purple);
+  font-size: var(--text-h2);
+  font-weight: 600;
+}
+
+.student_style {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+.graduation_icon {
+  color: var(--color-purple);
+}
+
+.logout {
+  margin-top: auto;
+}
+
 @media (max-width: 768px) {
   .sidebar {
     flex-flow: row wrap;
