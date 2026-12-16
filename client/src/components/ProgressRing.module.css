@@ -3,4 +3,10 @@
 .ring {
   font-size: var(--text-number);
   font-weight: 600;
+  display: inline-grid;
+  place-items: center;
+}
+
+.ring > * {
+  grid-area: 1 / 1;
 }
