@@ -87,3 +87,102 @@ git push -u origin dev-a
 - במקום `dev-a` כל אחת כותבת את האות שלה: `dev-a`, `dev-b`, `dev-c`, `dev-d`.
 - לא עושות פוש ישיר ל-`main`. ממזגות ב-Pull Request, אחרי שחברה אחת ראתה את הקוד והוא רץ.
 - צריך לשנות קובץ של מפתחת אחרת? מבקשים ממנה.
+
+
+
+## מבנה הפרויקט (Project Structure)
+
+```text
+├── client/
+│   ├── package.json              # [א]
+│   └── src/
+│       ├── main.jsx              # [א]
+│       ├── App.jsx               # [א]
+│       ├── api/
+│       │   ├── client.js         # [א]
+│       │   ├── auth.api.js       # [א]
+│       │   ├── analytics.api.js  # [א]
+│       │   ├── programs.api.js   # [ב]
+│       │   ├── student.api.js    # [ג]
+│       │   └── quizzes.api.js    # [ד]
+│       ├── context/
+│       │   └── AuthContext.jsx   # [א]
+│       ├── components/
+│       │   ├── RequireRole.jsx   # [א]
+│       │   ├── Button.jsx        # [ג]
+│       │   ├── Card.jsx          # [ג]
+│       │   ├── Sidebar.jsx       # [ג]
+│       │   ├── Modal.jsx         # [ג]
+│       │   ├── ProgressBar.jsx   # [ג]
+│       │   ├── ProgressRing.jsx  # [ג]
+│       │   └── EmptyState.jsx    # [ג]
+│       ├── styles/
+│       │   ├── tokens.css        # [ג]
+│       │   └── global.css        # [ג]
+│       └── pages/
+│           ├── AuthPage/
+│           │   ├── AuthPage.jsx      # [א]
+│           │   ├── LoginForm.jsx     # [א]
+│           │   └── RegisterForm.jsx  # [א]
+│           ├── AdminDashboard/
+│           │   ├── AdminDashboard.jsx # [א]
+│           │   ├── Overview.jsx       # [א]
+│           │   ├── Students.jsx       # [א]
+│           │   ├── StudentReport.jsx  # [א]
+│           │   └── Programs.jsx       # [א]
+│           ├── ProgramBuilder/
+│           │   ├── ProgramBuilder.jsx # [ב]
+│           │   ├── StepDetails.jsx    # [ב]
+│           │   ├── StepTopics.jsx     # [ב]
+│           │   ├── StepContent.jsx    # [ב]
+│           │   └── ProgramSummary.jsx # [ב]
+│           ├── StudentDashboard/
+│           │   ├── StudentDashboard.jsx # [ג]
+│           │   ├── SummaryCards.jsx     # [ג]
+│           │   ├── CourseCard.jsx       # [ג]
+│           │   ├── JoinCourse.jsx       # [ג]
+│           │   ├── MaterialsModal.jsx   # [ג]
+│           │   └── SkillProgress.jsx    # [ג]
+│           └── QuizPage/
+│               ├── QuizPage.jsx      # [ד]
+│               ├── Question.jsx      # [ד]
+│               ├── Results.jsx       # [ד]
+│               └── MistakeReview.jsx # [ד]
+│
+└── server/
+    ├── package.json              # [א]
+    ├── server.js                 # [א]
+    ├── app.js                    # [א]
+    ├── .env.example              # [א]
+    ├── config/
+    │   └── db.js                 # [א]
+    ├── models/
+    │   ├── User.js               # [א]
+    │   ├── Program.js            # [ב]
+    │   ├── Question.js           # [ב]
+    │   └── Result.js             # [ד]
+    ├── middleware/
+    │   ├── auth.js               # [א]
+    │   ├── errorHandler.js       # [א]
+    │   ├── programOwner.js       # [ב]
+    │   └── upload.js             # [ב]
+    ├── routes/
+    │   ├── auth.routes.js        # [א]
+    │   ├── programs.routes.js    # [ב]
+    │   ├── student.routes.js     # [ג]
+    │   ├── analytics.routes.js   # [ג]
+    │   └── quizzes.routes.js     # [ד]
+    ├── controllers/
+    │   ├── auth.controller.js      # [א]
+    │   ├── programs.controller.js  # [ב]
+    │   ├── student.controller.js   # [ג]
+    │   ├── analytics.controller.js # [ג]
+    │   └── quizzes.controller.js   # [ד]
+    ├── services/
+    │   ├── questionImport.js     # [ב]
+    │   └── progress.js           # [ג]
+    ├── seed/
+    │   ├── seed.js               # [ד]
+    │   ├── valid-questions.json   # [ד]
+    │   └── invalid-questions.json # [ד]
+    └── uploads/

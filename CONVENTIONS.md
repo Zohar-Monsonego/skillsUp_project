@@ -68,10 +68,10 @@
 | סטטוס | מתי |
 | --- | --- |
 | 400 | הנתונים שנשלחו לא תקינים |
-| 401 | לא מחוברת, או סיסמה שגויה |
+| 401 | לא מחוברת, או שההתחברות עם Google נכשלה |
 | 403 | מחוברת, אבל אין הרשאה |
 | 404 | לא נמצא, כולל Join Code שגוי |
-| 409 | מתנגש עם מה שקיים: מייל תפוס, קורס שכבר הצטרפו אליו, מחיקה של מיומנות עם תוצאות |
+| 409 | מתנגש עם מה שקיים: משתמש שכבר רשום, קורס שכבר הצטרפו אליו, מחיקה של מיומנות עם תוצאות |
 
 ## מה כל נתיב מקבל ומחזיר
 
@@ -80,12 +80,17 @@
 ### התחברות (א)
 
 ```js
-// POST /api/auth/register   body: { name, email, password, role, joinCode }
-// POST /api/auth/login      body: { email, password }
-{ token, user: { _id, name, email, role } }
+// Sign-in with Google only. credential = the ID token from the Google button.
+// POST /api/auth/google            body: { credential }
+{ token, user: { _id, name, email, role, avatar } }
+// or, for someone who is not registered yet:
+{ needsRegistration: true, name, email }
+
+// POST /api/auth/google/register   body: { credential, role, joinCode }   (joinCode: student only)
+{ token, user: { _id, name, email, role, avatar } }
 
 // GET /api/auth/me
-{ user: { _id, name, email, role } }
+{ user: { _id, name, email, role, avatar } }
 ```
 
 ### תוכניות (ב)
