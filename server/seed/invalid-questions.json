@@ -1,0 +1,34 @@
+[
+  {
+    "skill": "Functions",
+    "question": "This question has only three options",
+    "options": [
+      "One",
+      "Two",
+      "Three"
+    ],
+    "correctAnswer": 0
+  },
+  {
+    "skill": "No such skill",
+    "question": "This skill is not in the topic",
+    "options": [
+      "One",
+      "Two",
+      "Three",
+      "Four"
+    ],
+    "correctAnswer": 1
+  },
+  {
+    "skill": "Variables",
+    "question": "The correct answer is out of range",
+    "options": [
+      "One",
+      "Two",
+      "Three",
+      "Four"
+    ],
+    "correctAnswer": 4
+  }
+]

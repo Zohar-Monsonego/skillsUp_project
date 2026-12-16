@@ -1,0 +1,50 @@
+/* Owner: Dev C (ג) */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: var(--control-height);
+  padding: 0 20px;
+  border: 1px solid;
+  border-radius: var(--radius-md);
+  font-weight: 500;
+}
+
+.button:hover:not(:disabled) {
+  filter: brightness(1.15);
+}
+
+.button:disabled {
+  opacity: 0.5;
+}
+
+.primary {
+  background: var(--gradient-primary);
+  border-color: var(--color-primary-border);
+  color: var(--color-on-primary);
+  box-shadow: var(--shadow-primary);
+}
+
+.secondary {
+  background: transparent;
+  border-color: var(--color-border-strong);
+  color: var(--color-text-button);
+}
+
+.danger {
+  background: transparent;
+  border-color: var(--color-danger-border);
+  color: var(--color-danger);
+}
+
+/* A square button with only an icon inside */
+.icon {
+  width: var(--icon-button-size);
+  min-height: var(--icon-button-size);
+  padding: 0;
+  background: transparent;
+  border-color: var(--color-border-strong);
+  border-radius: var(--radius-sm);
+}

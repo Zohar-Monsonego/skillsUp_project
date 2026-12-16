@@ -1,0 +1,257 @@
+/* Owner: Dev C (ג). Loaded once in main.jsx and applies to every page.
+   Plain h1, p, input, table and so on already look right, without a class.
+   The classes at the bottom are used by name: className="stack".
+   Anything that belongs to one page goes in that page's .module.css. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-main);
+  font-size: var(--text-md);
+  line-height: 1.5;
+  color-scheme: dark;
+}
+
+/* ---------- Text ---------- */
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+h1 {
+  font-size: var(--text-h1);
+  letter-spacing: -0.02em;
+}
+
+h2 {
+  font-size: var(--text-h2);
+}
+
+h3 {
+  font-size: var(--text-h3);
+}
+
+a {
+  color: var(--color-purple);
+}
+
+code {
+  font-family: var(--font-code);
+}
+
+/* ---------- Forms ---------- */
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+label {
+  font-weight: 500;
+}
+
+input:not([type='checkbox'], [type='radio'], [type='file']),
+select,
+textarea {
+  width: 100%;
+  min-height: var(--control-height);
+  padding: 0 var(--space-2);
+  background: var(--color-input);
+  border: 1px solid var(--color-border-input);
+  border-radius: var(--radius-md);
+}
+
+textarea {
+  padding-block: 14px;
+  resize: vertical;
+}
+
+::placeholder {
+  color: var(--color-placeholder);
+  opacity: 1;
+}
+
+[aria-invalid='true'] {
+  border-color: var(--color-danger);
+}
+
+/* Visible when moving with the keyboard. Do not remove. */
+:focus-visible {
+  outline: 2px solid var(--color-turquoise);
+  outline-offset: 2px;
+}
+
+/* ---------- Tables ---------- */
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 12px;
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+}
+
+th {
+  color: var(--color-text-muted);
+  font-weight: 500;
+}
+
+/* ---------- Page layout ---------- */
+
+/* <div className="layout"> <Sidebar /> <main className="page">...</main> </div> */
+.layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+.page {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+}
+
+/* ---------- Shared classes ---------- */
+
+/* Items one under the other */
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* Items side by side, wrapping when there is no room */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* Title on one side, actions on the other */
+.row-between {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+/* Equal cards that adapt to the width */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: var(--space-3);
+}
+
+/* <div className="field"> <label/> <input/> <span className="hint"/> </div> */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.hint,
+.muted {
+  color: var(--color-text-muted);
+}
+
+.hint {
+  font-size: var(--text-sm);
+}
+
+.field-error {
+  color: var(--color-danger);
+  font-size: var(--text-sm);
+}
+
+/* <p className="message message-success"> */
+.message {
+  padding: 14px var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.message-success {
+  color: var(--color-success);
+  background: var(--color-success-bg);
+  border-color: var(--color-success-border);
+}
+
+.message-warning {
+  color: var(--color-warning);
+  background: var(--color-warning-bg);
+  border-color: var(--color-warning-border);
+}
+
+.message-error {
+  color: var(--color-danger);
+  border-color: var(--color-danger-border);
+}
+
+.big-number {
+  font-size: var(--text-number);
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.join-code {
+  font-family: var(--font-code);
+  font-size: var(--text-lg);
+}
+
+/* A wide table scrolls inside its own box */
+.table-scroll {
+  overflow-x: auto;
+}
+
+/* ---------- Phone ---------- */
+
+/* The one width for phone styles in the whole project: 768px */
+@media (max-width: 768px) {
+  .layout {
+    flex-direction: column;
+  }
+
+  .page {
+    padding: var(--space-2);
+  }
+
+  h1 {
+    font-size: 28px;
+  }
+}

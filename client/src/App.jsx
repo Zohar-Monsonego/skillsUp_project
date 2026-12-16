@@ -1,0 +1,32 @@
+// Owner: Dev A (א)
+// All pages are already registered here, so nobody else needs to edit this file.
+import { Navigate, Route, Routes } from 'react-router';
+import { PATHS, ROLES } from './constants.js';
+import RequireRole from './components/RequireRole.jsx';
+import AuthPage from './pages/AuthPage/AuthPage.jsx';
+import AdminDashboard from './pages/AdminDashboard/AdminDashboard.jsx';
+import ProgramBuilder from './pages/ProgramBuilder/ProgramBuilder.jsx';
+import StudentDashboard from './pages/StudentDashboard/StudentDashboard.jsx';
+import QuizPage from './pages/QuizPage/QuizPage.jsx';
+
+export default function App() {
+  return (
+    <Routes>
+      <Route path={PATHS.auth} element={<AuthPage />} />
+
+      <Route element={<RequireRole role={ROLES.TEACHER} />}>
+        <Route path={PATHS.teacher} element={<AdminDashboard />} />
+        <Route path={PATHS.newProgram} element={<ProgramBuilder />} />
+        <Route path={PATHS.editProgram(':id')} element={<ProgramBuilder />} />
+      </Route>
+
+      <Route element={<RequireRole role={ROLES.STUDENT} />}>
+        <Route path={PATHS.student} element={<StudentDashboard />} />
+        {/* Focused practice: /student/quiz/:programId?skill=<skillId> */}
+        <Route path={PATHS.quiz(':programId')} element={<QuizPage />} />
+      </Route>
+
+      <Route path="*" element={<Navigate to={PATHS.auth} replace />} />
+    </Routes>
+  );
+}

@@ -1,0 +1,24 @@
+[
+  {
+    "skill": "Functions",
+    "question": "What is a function?",
+    "options": [
+      "A reusable block of code",
+      "A database",
+      "A variable type",
+      "An operating system"
+    ],
+    "correctAnswer": 0
+  },
+  {
+    "skill": "Variables",
+    "question": "Which keyword declares a variable that cannot be reassigned?",
+    "options": [
+      "var",
+      "let",
+      "const",
+      "static"
+    ],
+    "correctAnswer": 2
+  }
+]

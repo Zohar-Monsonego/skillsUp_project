@@ -1,0 +1,91 @@
+/* Owner: Dev C (ג). Shared by everyone: agree with the team before changing a value.
+   The only file with color codes. Everywhere else: var(--color-...). */
+
+:root {
+  /* Backgrounds */
+  --color-bg: #070614;
+  --color-sidebar: #0a0919;
+  --color-card: #0f0e23;
+  --color-input: #0a0919;
+  --color-highlight: #1b1040; /* recommended practice, program summary */
+  --color-active: #2a1563; /* selected tab or menu item */
+  --color-track: #2a2548; /* the empty part of a progress bar */
+  --color-chip: #1d1142; /* a skill tag */
+  --color-overlay: rgb(4 3 14 / 78%); /* behind a modal */
+
+  /* Borders */
+  --color-border: #2c2752;
+  --color-border-input: #3a3368;
+  --color-border-strong: #4b3f86;
+  --color-border-active: #7b45e6;
+  --color-border-chip: #5b3da8;
+  --color-border-upload: #7b5bc9; /* dashed border of a file upload */
+
+  /* Text */
+  --color-text: #f4f2ff;
+  --color-text-soft: #d5d1f0;
+  --color-text-muted: #aba8cc;
+  --color-placeholder: #8f8cb3;
+  --color-text-accent: #cdbbff; /* small titles on a purple card */
+  --color-text-button: #e3dbff; /* secondary buttons */
+  --color-on-primary: #ffffff;
+
+  /* Brand */
+  --color-primary: #8238f5;
+  --color-primary-dark: #6420d6;
+  --color-primary-border: #a873ff;
+  --color-purple: #b184ff;
+  --color-turquoise: #35d6f0;
+  --color-turquoise-dark: #1fa9c4;
+  --color-orange: #ffb65c;
+
+  /* Skill status. Same meaning on every page */
+  --color-achieved: var(--color-turquoise);
+  --color-practice: var(--color-purple);
+  --color-reinforcement: var(--color-orange);
+  --color-not-tested: #8f8cb3;
+
+  /* Messages */
+  --color-success: var(--color-turquoise);
+  --color-success-bg: #0a1c26;
+  --color-success-border: #1f6878;
+  --color-warning: var(--color-orange);
+  --color-warning-bg: #20160f;
+  --color-warning-border: #7a5524;
+  --color-danger: #ff8fab;
+  --color-danger-border: #6b2f4a;
+
+  /* Gradients and shadow */
+  --gradient-primary: linear-gradient(180deg, var(--color-primary), var(--color-primary-dark));
+  --gradient-progress: linear-gradient(90deg, var(--color-turquoise), var(--color-primary));
+  --shadow-primary: 0 0 22px rgb(130 56 245 / 35%);
+
+  /* Fonts */
+  --font-main: Rubik, 'Segoe UI', Arial, sans-serif;
+  --font-code: 'JetBrains Mono', Consolas, monospace; /* join codes */
+
+  --text-sm: 14px;
+  --text-md: 16px;
+  --text-lg: 18px;
+  --text-h3: 19px;
+  --text-h2: 23px;
+  --text-h1: 34px;
+  --text-number: 36px; /* the big numbers in summary cards */
+
+  /* Spacing */
+  --space-1: 8px;
+  --space-2: 16px;
+  --space-3: 24px;
+  --space-4: 40px;
+
+  /* Corners */
+  --radius-sm: 10px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+
+  /* Sizes */
+  --control-height: 48px; /* buttons and inputs */
+  --icon-button-size: 44px;
+  --sidebar-width: 232px;
+}
