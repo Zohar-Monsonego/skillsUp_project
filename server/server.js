@@ -6,7 +6,7 @@ import { connectDB } from './config/db.js';
 
 const PORT = process.env.PORT || 4000;
 
-const missing = ['MONGODB_URI', 'JWT_SECRET'].filter((key) => !process.env[key]);
+const missing = ['MONGODB_URI', 'JWT_SECRET', 'GOOGLE_CLIENT_ID'].filter((key) => !process.env[key]);
 if (missing.length) {
   console.error(`Missing in server/.env: ${missing.join(', ')}. Copy .env.example to .env first.`);
   process.exit(1);
