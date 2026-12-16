@@ -1,4 +1,78 @@
 /* Owner: Dev B (ב) */
 
 .root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.stepper {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step,
+.current {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-text-muted);
+}
+
+.current {
+  color: var(--color-text);
+  font-weight: 500;
+}
+
+.number {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--color-chip);
+}
+
+.current .number {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.actions {
+  display: flex;
+  justify-content: space-between;
+}
+
+/* The line between the steps */
+.stepper li:not(:last-child) {
+  flex: 1;
+}
+
+.stepper li:not(:last-child)::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  margin-inline: var(--space-2);
+  background: var(--color-border);
+}
+
+.body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.content {
+  flex: 1;
+  min-width: 260px;
+}
+
+.summary {
+  width: 248px;
 }
