@@ -1,6 +1,6 @@
 // Owner: Dev A (א)
 // Every error goes back to the client in the same shape: { message }
-// In a controller: const err = new Error('Wrong password'); err.status = 401; throw err;
+// In a controller: const err = new Error('Wrong join code'); err.status = 404; throw err;
 // Express 5 also catches errors thrown inside async controllers.
 
 export function notFound(req, res) {

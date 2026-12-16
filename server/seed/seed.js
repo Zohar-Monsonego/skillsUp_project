@@ -9,7 +9,8 @@ async function seed() {
   // TODO day 1: a teacher, five students, a published program,
   // questions for every skill, and results.
   // Include a student without results and a student who reached every target.
-  // Hash the passwords with bcrypt.
+  // Users sign in with Google: give each seeded user a fake unique googleId
+  // (e.g. 'seed-teacher-1'). They cannot log in, but they show up in reports.
   console.log('TODO (Dev D): nothing was added yet');
 }
 

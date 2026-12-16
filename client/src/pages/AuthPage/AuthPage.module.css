@@ -1,4 +1,21 @@
 /* Owner: Dev A (א) */
 
 .root {
+  min-height: 100vh;
+  align-items: center;
+  justify-content: center;
+}
+
+.box {
+  width: min(420px, 100%);
+}
+
+.logo {
+  font-size: var(--text-lg);
+  font-weight: 600;
+  color: var(--color-purple);
+}
+
+.up {
+  color: var(--color-turquoise);
 }
