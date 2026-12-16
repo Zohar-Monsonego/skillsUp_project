@@ -9,7 +9,8 @@
   "scripts": {
     "dev": "node --watch server.js",
     "start": "node server.js",
-    "seed": "node seed/seed.js"
+    "seed": "node seed/seed.js",
+    "seed:dev": "node seed/devProgram.js"
   },
   "dependencies": {
     "dotenv": "^18.0.10",
