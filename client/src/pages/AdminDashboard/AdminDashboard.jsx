@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
-import { LayoutGrid, Users, Layers, Plus } from 'lucide-react';
+import { LayoutGrid, Users, Layers, Sparkles, Plus } from 'lucide-react';
 import Sidebar from '../../components/Sidebar.jsx';
 import EmptyState from '../../components/EmptyState.jsx';
 import Button from '../../components/Button.jsx';
@@ -14,6 +14,7 @@ import { USE_DEMO_PROGRAMS, demoPrograms, demoRequest } from './demoData.js';
 import Overview from './Overview.jsx';
 import Students from './Students.jsx';
 import Programs from './Programs.jsx';
+import Assistant from './Assistant.jsx';
 import styles from './AdminDashboard.module.css';
 
 // The sections of the teacher home page, in the order they appear in the sidebar
@@ -21,6 +22,7 @@ const VIEWS = {
   overview: { label: 'Overview', icon: LayoutGrid, Component: Overview },
   students: { label: 'Students', icon: Users, Component: Students },
   programs: { label: 'Programs', icon: Layers, Component: Programs },
+  assistant: { label: 'AI Assistant', icon: Sparkles, Component: Assistant },
 };
 
 const fetchPrograms = USE_DEMO_PROGRAMS ? () => demoRequest(demoPrograms) : getPrograms;
