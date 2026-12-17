@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { createProgram } from "../../api/programs.api.js";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import Button from "../../components/Button.jsx";
 import Card from "../../components/Card.jsx";
-import { PATHS } from "../../constants.js";
+import { PATHS, QUERY_KEYS } from "../../constants.js";
 import StepDetails from "./StepDetails.jsx";
 import StepTopics from "./StepTopics.jsx";
 import StepContent from "./StepContent.jsx";
@@ -18,10 +20,7 @@ export default function ProgramBuilder() {
     description: "",
     targetScore: 80,
     published: false,
-    topics: [
-      { name: "Networks", skills: [{ name: "DNS" }, { name: "HTTP" }] },
-      { name: "Programming", skills: [{ name: "Functions" }] },
-    ],
+    topics: [],
     joinCode: "",
   });
   const [step, setStep] = useState(0);
@@ -31,6 +30,23 @@ export default function ProgramBuilder() {
 
   const handleProgramDetailsChange = (details) => {
     setProgramDetails(details);
+  };
+  const queryClient = useQueryClient();
+  const saveDraft = useMutation({
+    mutationFn: createProgram,
+    onSuccess: (saved) => {
+      // The server's answer has the join code and the ids of topics and skills
+      setProgramDetails(saved);
+      setStep(2);
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.programs });
+    },
+  });
+
+  // Leaving step 2 saves the draft, because file uploads need topic ids.
+  // Updating a saved draft (PUT) is added on day 3.
+  const goNext = () => {
+    if (step === 1 && !programDetails._id) saveDraft.mutate(programDetails);
+    else setStep(step + 1);
   };
   const goBack = () => (isFirst ? navigate(PATHS.teacher) : setStep(step - 1));
 
@@ -79,13 +95,19 @@ export default function ProgramBuilder() {
         )}
       </div>
 
+      {saveDraft.isError && step === 1 && (
+        <p className="message message-error" role="alert">
+          {saveDraft.error.message}
+        </p>
+      )}
+
       <div className={styles.actions}>
         <Button variant="secondary" onClick={goBack}>
           <ArrowLeft size={18} aria-hidden="true" />
           {isFirst ? "Back to home" : "Back"}
         </Button>
         {/* Publishing is added on day 5 */}
-        <Button onClick={() => setStep(step + 1)} disabled={isLast}>
+        <Button onClick={goNext} disabled={isLast || saveDraft.isPending}>
           {isLast ? "Save and publish" : "Continue"}
           {!isLast && <ArrowRight size={18} aria-hidden="true" />}
         </Button>
