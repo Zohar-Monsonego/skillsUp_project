@@ -89,7 +89,6 @@ git push -u origin dev-a
 - צריך לשנות קובץ של מפתחת אחרת? מבקשים ממנה.
 
 
-
 ## מבנה הפרויקט (Project Structure)
 
 ```text
@@ -186,3 +185,39 @@ git push -u origin dev-a
     │   ├── valid-questions.json   # [ד]
     │   └── invalid-questions.json # [ד]
     └── uploads/
+
+
+//חשוב (שילת יום א)
+
+## Demo Data
+
+To generate demo data, run:
+
+```bash
+cd server
+npm run seed
+```
+
+**Warning:** Run only against a dedicated test database. The seed script deletes existing users, programs, questions and results.
+
+### Demo Accounts
+
+| Role | Email |
+|---|---|
+| Teacher | teacher@skillsup.com |
+| Student | shilat@skillsup.com |
+| Student | zoar@skillsup.com |
+| Student | hodaya@skillsup.com |
+| Student | tair@skillsup.com |
+| Student | shira@skillsup.com |
+
+**Demo password:** `Demo1234!`
+
+**Program:** Cyber Training
+
+**Join code:** `CYB-7K42`
+
+### Question Import Fixtures
+
+- `server/seed/valid-questions.json` – valid questions.
+- `server/seed/invalid-questions.json` – validation error scenarios.
