@@ -2,3 +2,26 @@
 
 .root {
 }
+
+.skills_mastered_div {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.skills_mastered {
+  font-size: var(--text-sm);
+}
+
+.topic {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--color-border);
+}
+
+.topicInfo {
+  flex: 1;
+  display: grid;
+  gap: var(--space-1);
+}
