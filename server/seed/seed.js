@@ -3,7 +3,7 @@
 
 import 'dotenv/config';
 import mongoose from 'mongoose';
-import bcrypt from 'bcrypt';
+
 import { connectDB } from '../config/db.js';
 
 import User from '../models/User.js';
@@ -14,9 +14,6 @@ import Result from '../models/Result.js';
 import {ROLES,QUIZ_TYPES} from '../constants.js';
 
 async function seed() {
- 
-  const PASSWORD= 'Demo1234!';
-  const hashed=await bcrypt.hash(PASSWORD, 10);
 
   await Promise.all([
   Result.deleteMany({}),
@@ -25,10 +22,10 @@ async function seed() {
   User.deleteMany({})
 ]);
 
- const teacher = await User.create({
+const teacher = await User.create({
   name: 'Demo Teacher',
   email: 'teacher@skillsup.com',
-  password: hashed,
+  googleId: 'seed-teacher-1',
   role: ROLES.TEACHER
 });
 console.log('Teacher created:', teacher.email);
@@ -155,14 +152,15 @@ console.log('Questions created:', questions.length);
 const studentNames = ['Shilat', 'Zoar', 'Hodaya', 'Tair', 'Shira'];
 
 const students = await User.insertMany(
-  studentNames.map(name => ({
+  studentNames.map((name, index) => ({
     name,
     email: `${name.toLowerCase()}@skillsup.com`,
-    password: hashed,
+    googleId: `seed-student-${index + 1}`,
     role: ROLES.STUDENT,
     programs: [program._id]
   }))
 );
+
 
 console.log('Students created:', students.length);
 
@@ -200,7 +198,8 @@ function makeResult(student, quizQuestions, shouldBeCorrect) {
     answers
   };
 }
-
+console.log('Demo users are for testing reports only.');
+console.log('Authentication requires a real Google account.');
 // Get DNS skill ID
 const dnsId = program.topics[2].skills[0]._id;
 

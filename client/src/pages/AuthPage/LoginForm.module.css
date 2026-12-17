@@ -2,3 +2,10 @@
 
 .root {
 }
+
+/* The Google button has a fixed look; only its place is ours */
+.button {
+  display: flex;
+  justify-content: center;
+  padding: var(--space-1) 0;
+}

@@ -68,10 +68,10 @@
 | סטטוס | מתי |
 | --- | --- |
 | 400 | הנתונים שנשלחו לא תקינים |
-| 401 | לא מחוברת, או סיסמה שגויה |
+| 401 | לא מחוברת, או שההתחברות עם Google נכשלה |
 | 403 | מחוברת, אבל אין הרשאה |
 | 404 | לא נמצא, כולל Join Code שגוי |
-| 409 | מתנגש עם מה שקיים: מייל תפוס, קורס שכבר הצטרפו אליו, מחיקה של מיומנות עם תוצאות |
+| 409 | מתנגש עם מה שקיים: משתמש שכבר רשום, קורס שכבר הצטרפו אליו, מחיקה של מיומנות עם תוצאות |
 
 ## מה כל נתיב מקבל ומחזיר
 
@@ -80,12 +80,17 @@
 ### התחברות (א)
 
 ```js
-// POST /api/auth/register   body: { name, email, password, role, joinCode }
-// POST /api/auth/login      body: { email, password }
-{ token, user: { _id, name, email, role } }
+// Sign-in with Google only. credential = the ID token from the Google button.
+// POST /api/auth/google            body: { credential }
+{ token, user: { _id, name, email, role, avatar } }
+// or, for someone who is not registered yet:
+{ needsRegistration: true, name, email }
+
+// POST /api/auth/google/register   body: { credential, role, joinCode }   (joinCode: student only)
+{ token, user: { _id, name, email, role, avatar } }
 
 // GET /api/auth/me
-{ user: { _id, name, email, role } }
+{ user: { _id, name, email, role, avatar } }
 ```
 
 ### תוכניות (ב)
@@ -98,10 +103,10 @@
 // GET /api/programs/:id
 // PUT /api/programs/:id   body: { name, description, targetScore, published, topics }
 { _id, name, description, targetScore, joinCode, published,
-  topics: [{ _id, name, text, pdfUrl, questionsCount, skills: [{ _id, name }] }] }
+  topics: [{ _id, name, text, pdfUrl, pdfName, questionsCount, skills: [{ _id, name }] }] }
 
 // POST /api/programs/:id/topics/:topicId/pdf   form field: file
-{ pdfUrl }
+{ pdfUrl, pdfName}
 
 // POST /api/programs/:id/topics/:topicId/questions   form field: file
 { imported }
@@ -129,7 +134,7 @@
 { summary: { mastery, achievedSkills, totalSkills, average, quizzesCount },
   recommended: { programId, topicName, skill: { _id, name }, score, targetScore },
   programs: [{ _id, name, achievedSkills, totalSkills,
-    topics: [{ _id, name, score, text, pdfUrl, skills: [{ _id, name, score, status }] }] }] }
+    topics: [{ _id, name, score, text, pdfUrl, pdfName, skills: [{ _id, name, score, status }] }] }] }
 ```
 
 `recommended` הוא `null` כשאין מיומנות מתחת ליעד. כך גם `weakestSkill`.
