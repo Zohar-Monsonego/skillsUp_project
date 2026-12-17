@@ -1,9 +1,32 @@
 // Owner: Dev B (ב)
-
+import Program from '../models/Program.js';
 // TODO: The logged-in teacher's programs only.
 // Each one with joinCode and the number of students, topics and questions.
 export async function listPrograms(req, res) {
-  res.status(501).json({ message: 'TODO (Dev B): listPrograms' });
+  const programs = await Program.find({ teacher: req.user.id }).lean();
+
+  const result = await Promise.all(
+    programs.map(async (program) => {
+      const [studentsCount, questionsCount] = await Promise.all([
+        User.countDocuments({ programs: program._id }),
+        Question.countDocuments({ program: program._id }),
+      ]);
+
+      return {
+        _id: program._id,
+        name: program.name,
+        joinCode: program.joinCode,
+        published: program.published,
+        studentsCount,
+        topicsCount: program.topics.length,
+        questionsCount,
+      };
+    })
+  );
+
+  res.json(result);
+
+
 }
 
 // TODO: Creates a draft (published: false) with a unique joinCode.

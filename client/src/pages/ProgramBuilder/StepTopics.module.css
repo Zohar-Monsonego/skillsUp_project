@@ -1,4 +1,80 @@
-/* Owner: Dev B (ב) */
 
-.root {
+.topic {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.topicIcon {
+  flex-shrink: 0;
+  color: var(--color-purple);
+}
+
+/* The name looks like a title and can still be edited */
+.header input.topicName {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--text-lg);
+  font-weight: 600;
+  background: transparent;
+  border-color: transparent;
+}
+
+.header input.topicName:hover,
+.header input.topicName:focus {
+  border-color: var(--color-border-input);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--control-height);
+  padding-inline: var(--space-2);
+  background: var(--color-chip);
+  border: 1px solid var(--color-border-chip);
+  border-radius: var(--radius-md);
+}
+
+.chip input.chipName {
+  width: auto;
+  min-height: 0;
+  padding: 0;
+  background: transparent;
+  border: none;
+}
+
+.chipRemove {
+  display: inline-flex;
+  padding: 4px;
+  color: var(--color-text-muted);
+  background: none;
+  border: none;
+}
+
+.topic input.newSkill {
+  width: 160px;
+}
+
+.addTopic {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--control-height);
+  color: var(--color-text-button);
+  font-weight: 500;
+  background: transparent;
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-md);
 }

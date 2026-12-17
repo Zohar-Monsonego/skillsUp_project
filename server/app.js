@@ -8,6 +8,7 @@ import programsRoutes from './routes/programs.routes.js';
 import analyticsRoutes from './routes/analytics.routes.js';
 import studentRoutes from './routes/student.routes.js';
 import quizzesRoutes from './routes/quizzes.routes.js';
+import chatRoutes from './routes/chat.routes.js';
 import { notFound, errorHandler } from './middleware/errorHandler.js';
 
 const app = express();
@@ -23,6 +24,7 @@ app.use('/api/programs', programsRoutes);
 app.use('/api/programs', analyticsRoutes);
 app.use('/api/student', studentRoutes);
 app.use('/api/quizzes', quizzesRoutes);
+app.use('/api/chat', chatRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
