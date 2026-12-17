@@ -5,8 +5,10 @@ import styles from './ProgramSelect.module.css';
 // Choosing a program, shared by Overview and Students
 export default function ProgramSelect({ programs, selectedProgram, onSelectProgram }) {
   return (
-    <div className={`field ${styles.root}`}>
-      <label htmlFor="program-select">Program</label>
+    <div className={styles.root}>
+      <label htmlFor="program-select" className={styles.label}>
+        Program
+      </label>
       <select
         id="program-select"
         value={selectedProgram._id}

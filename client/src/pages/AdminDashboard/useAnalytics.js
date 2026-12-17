@@ -3,7 +3,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { getAnalytics } from '../../api/analytics.api.js';
 import { QUERY_KEYS } from '../../constants.js';
-import { USE_DEMO_DATA, demoAnalytics, demoRequest } from './demoData.js';
+import { USE_DEMO_ANALYTICS, demoAnalytics, demoRequest } from './demoData.js';
 
 function fetchDemoAnalytics(programId) {
   const analytics = demoAnalytics[programId];
@@ -16,6 +16,6 @@ function fetchDemoAnalytics(programId) {
 export default function useAnalytics(programId) {
   return useQuery({
     queryKey: QUERY_KEYS.analytics(programId),
-    queryFn: () => (USE_DEMO_DATA ? fetchDemoAnalytics(programId) : getAnalytics(programId)),
+    queryFn: () => (USE_DEMO_ANALYTICS ? fetchDemoAnalytics(programId) : getAnalytics(programId)),
   });
 }

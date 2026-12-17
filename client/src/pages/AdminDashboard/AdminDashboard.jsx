@@ -10,7 +10,7 @@ import Button from '../../components/Button.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { getPrograms } from '../../api/programs.api.js';
 import { PATHS, QUERY_KEYS } from '../../constants.js';
-import { USE_DEMO_DATA, demoPrograms, demoRequest } from './demoData.js';
+import { USE_DEMO_PROGRAMS, demoPrograms, demoRequest } from './demoData.js';
 import Overview from './Overview.jsx';
 import Students from './Students.jsx';
 import Programs from './Programs.jsx';
@@ -23,7 +23,7 @@ const VIEWS = {
   programs: { label: 'Programs', icon: Layers, Component: Programs },
 };
 
-const fetchPrograms = USE_DEMO_DATA ? () => demoRequest(demoPrograms) : getPrograms;
+const fetchPrograms = USE_DEMO_PROGRAMS ? () => demoRequest(demoPrograms) : getPrograms;
 
 export default function AdminDashboard() {
   const { logout } = useAuth();

@@ -1,0 +1,27 @@
+/* Owner: Dev A (א) */
+
+.chart {
+  height: 280px;
+}
+
+/* The score above each bar */
+.barLabel {
+  fill: var(--color-text);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.weakest {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-text-soft);
+}
+
+.weakest strong {
+  color: var(--color-text);
+}
+
+.weakestIcon {
+  color: var(--color-purple);
+}

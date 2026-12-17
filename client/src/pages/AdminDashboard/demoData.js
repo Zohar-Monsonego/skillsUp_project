@@ -3,9 +3,11 @@
 // Demo data for the teacher home page, until the server routes are ready:
 // GET /api/programs (Dev B) and GET /api/programs/:id/analytics (Dev C).
 // The shapes are the same as in CONVENTIONS.md. Change them only together with the team.
-// When the routes work, set USE_DEMO_DATA to false and delete this file.
+// When a route works, set its flag below to false. When both work, delete this file.
 
-export const USE_DEMO_DATA = true;
+// One flag for each route, so each one moves to the server when it is ready
+export const USE_DEMO_PROGRAMS = true; // GET /api/programs (Dev B)
+export const USE_DEMO_ANALYTICS = true; // GET /api/programs/:id/analytics (Dev C)
 
 // Returns the data after a short wait, like a real request, so the loading state shows
 export const demoRequest = (data) =>
