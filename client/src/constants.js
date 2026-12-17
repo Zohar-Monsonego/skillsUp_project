@@ -12,6 +12,7 @@ export const PATHS = {
   student: '/student',
   quiz: (programId) => `/student/quiz/${programId}`,
   focusedQuiz: (programId, skillId) => `/student/quiz/${programId}?skill=${skillId}`,
+  topicQuiz: (programId, topicId) => `/student/quiz/${programId}?topic=${topicId}`,
 };
 
 export const HOME_BY_ROLE = {

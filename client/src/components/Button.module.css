@@ -48,3 +48,12 @@
   border-color: var(--color-border-strong);
   border-radius: var(--radius-sm);
 }
+
+.iconPrimary {
+  width: var(--icon-button-size);
+  min-height: var(--icon-button-size);
+  padding: 0;
+  background: var(--color-active);
+  border-color: var(--color-border-active);
+  border-radius: var(--radius-sm);
+}
