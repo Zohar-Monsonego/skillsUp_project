@@ -8,9 +8,11 @@ import styles from "./StudentDashboard.module.css";
 import Sidebar from "../../components/Sidebar.jsx";
 import { House } from "lucide-react";
 import EmptyState from "../../components/EmptyState.jsx";
+import { useAuth } from "../../context/AuthContext.jsx";
 import JoinCourse from "./JoinCourse.jsx";
 
 export default function StudentDashboard() {
+  const { logout } = useAuth();
   const items = [
     {
       label: "Home",
@@ -24,7 +26,7 @@ export default function StudentDashboard() {
   ];
   return (
     <div className="layout">
-      <Sidebar items={items} roleLabel={"Student"} />
+      <Sidebar items={items} roleLabel={"Student"} onLogout={logout} />
       <main className={`page ${styles.root}`}>
         <div className="row-between">
           <h1>Student home</h1>
