@@ -9,9 +9,11 @@ import styles from "./StudentDashboard.module.css";
 import Sidebar from "../../components/Sidebar.jsx";
 import { House } from "lucide-react";
 import EmptyState from "../../components/EmptyState.jsx";
+import { useAuth } from "../../context/AuthContext.jsx";
 
 // TODO: replace this with the real page. For now it only shows that its parts load.
 export default function StudentDashboard() {
+  const { logout } = useAuth();
   const items = [
     {
       label: "Home",
@@ -25,7 +27,7 @@ export default function StudentDashboard() {
   ];
   return (
     <div className="layout">
-      <Sidebar items={items} roleLabel={"Student"} />
+      <Sidebar items={items} roleLabel={"Student"} onLogout={logout} />
       <main className={`page ${styles.root}`}>
         <h1>Student home</h1>
         <SummaryCards />
