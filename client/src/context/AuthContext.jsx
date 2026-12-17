@@ -1,11 +1,12 @@
 // Owner: Dev A (א)
 
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { useNavigate } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { googleLogout } from '@react-oauth/google';
 import { getMe } from '../api/auth.api.js';
 import { LOGOUT_EVENT } from '../api/client.js';
-import { QUERY_KEYS, TOKEN_KEY } from '../constants.js';
+import { PATHS, QUERY_KEYS, TOKEN_KEY } from '../constants.js';
 
 const AuthContext = createContext(null);
 
@@ -14,6 +15,7 @@ const AuthContext = createContext(null);
 // useAuth() -> { user, loading, login(token, user), logout() }
 export function AuthProvider({ children }) {
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
   const [token, setToken] = useState(() => localStorage.getItem(TOKEN_KEY));
 
   const meQuery = useQuery({
@@ -33,12 +35,16 @@ export function AuthProvider({ children }) {
     [queryClient]
   );
 
+  // Clears the token and every cached response, so the next user on this computer
+  // sees nothing of the last one, and goes to the login page.
+  // replace: the browser's Back button does not return to the page that was left.
   const logout = useCallback(() => {
     localStorage.removeItem(TOKEN_KEY);
     setToken(null);
     queryClient.clear();
     googleLogout();
-  }, [queryClient]);
+    navigate(PATHS.auth, { replace: true });
+  }, [queryClient, navigate]);
 
   // client.js sends this event when the server says the token is not valid
   useEffect(() => {
