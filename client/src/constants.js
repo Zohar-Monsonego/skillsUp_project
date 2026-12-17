@@ -52,6 +52,7 @@ export const QUERY_KEYS = {
   analytics: (programId) => ['programs', programId, 'analytics'],
   studentReport: (programId, studentId) => ['programs', programId, 'students', studentId],
   dashboard: ['dashboard'],
+  chat: (programId) => ['chat', programId],
 };
 
 // A score is a whole number, or null when there are no answers yet

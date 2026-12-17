@@ -1,0 +1,118 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  height: max(440px, calc(100vh - 200px));
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: 12px var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-purple);
+}
+
+.title h3 {
+  color: var(--color-text);
+}
+
+.messages {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: var(--space-2);
+  overflow-y: auto;
+}
+
+.message {
+  max-width: 80%;
+  padding: 12px var(--space-2);
+  border-radius: var(--radius-md);
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.user {
+  align-self: flex-end;
+  background: var(--color-active);
+  border: 1px solid var(--color-border-active);
+}
+
+.assistant {
+  align-self: flex-start;
+  background: var(--color-highlight);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-soft);
+}
+
+.thinking {
+  align-self: flex-start;
+}
+
+.empty {
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: 520px;
+  text-align: center;
+}
+
+.suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-1);
+}
+
+.suggestion {
+  padding: var(--space-1) 14px;
+  background: var(--color-chip);
+  border: 1px solid var(--color-border-chip);
+  border-radius: var(--radius-xl);
+  color: var(--color-text-soft);
+  font-size: var(--text-sm);
+}
+
+.suggestion:hover {
+  border-color: var(--color-border-active);
+}
+
+.error {
+  margin: 0 var(--space-2) var(--space-1);
+}
+
+.composer {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-1);
+  padding: 12px var(--space-2);
+  border-top: 1px solid var(--color-border);
+}
+
+.composer textarea {
+  max-height: 160px;
+  resize: none;
+  field-sizing: content;
+}
+
+@media (max-width: 768px) {
+  .message {
+    max-width: 92%;
+  }
+}
