@@ -1,9 +1,19 @@
 // Owner: Dev B (ב)
 // Also used by Dev C in analytics.routes.js.
 
-// TODO day 2: load the program by req.params.id.
-// Not found -> 404. program.teacher is not req.user.id -> 403.
-// Otherwise set req.program = program and call next().
-export function programOwner(req, res, next) {
-  res.status(501).json({ message: 'TODO (Dev B): programOwner' });
+import Program from '../models/Program.js';
+
+// Runs after requireAuth: only the teacher who created the program may continue
+export async function programOwner(req, res, next) {
+  const program = await Program.findById(req.params.id);
+
+  if (!program) {
+    return res.status(404).json({ message: 'Program not found' });
+  }
+  if (!program.teacher.equals(req.user.id)) {
+    return res.status(403).json({ message: 'You do not have access to this program' });
+  }
+
+  req.program = program;
+  next();
 }
