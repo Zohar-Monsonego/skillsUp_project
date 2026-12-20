@@ -2,3 +2,64 @@
 
 .root {
 }
+
+.table th,
+.table td {
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.table thead th {
+  font-size: var(--text-sm);
+}
+
+/* The student's name is the row's header, but looks like a normal cell */
+.name {
+  color: var(--color-text);
+  font-weight: 500;
+}
+
+.mastery {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.bar {
+  width: 140px;
+}
+
+.achieved {
+  color: var(--color-achieved);
+}
+
+.weakest {
+  color: var(--color-orange);
+}
+
+.footer {
+  margin-top: var(--space-2);
+}
+
+/* A program with no students */
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-3) 0;
+  text-align: center;
+}
+
+.emptyIcon {
+  color: var(--color-turquoise);
+}
+
+.emptyCode {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}

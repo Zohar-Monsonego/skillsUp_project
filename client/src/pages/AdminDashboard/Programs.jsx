@@ -1,31 +1,17 @@
 // Owner: Dev A (א)
 
-import { useState } from 'react';
 import { useNavigate } from 'react-router';
-import { Plus, Copy, Check, Pencil } from 'lucide-react';
+import { Plus, Pencil } from 'lucide-react';
 import Card from '../../components/Card.jsx';
 import Button from '../../components/Button.jsx';
 import { PATHS } from '../../constants.js';
+import CopyButton from './CopyButton.jsx';
 import styles from './Programs.module.css';
-
-// How long "Copied" stays on the button
-const COPIED_MS = 2000;
 
 // A card for each program: numbers, join code, Copy and Edit.
 // The program pages themselves (create and edit) belong to Dev B. Here we only link to them.
 export default function Programs({ programs }) {
   const navigate = useNavigate();
-  const [copiedId, setCopiedId] = useState(null);
-
-  async function copyJoinCode(program) {
-    try {
-      await navigator.clipboard.writeText(program.joinCode);
-      setCopiedId(program._id);
-      setTimeout(() => setCopiedId(null), COPIED_MS);
-    } catch {
-      // The browser blocked the clipboard. The code is still on the screen.
-    }
-  }
 
   return (
     <section className={`stack ${styles.root}`}>
@@ -58,17 +44,7 @@ export default function Programs({ programs }) {
                     <span className="join-code">{program.joinCode}</span>
                   </div>
 
-                  <Button variant="secondary" onClick={() => copyJoinCode(program)}>
-                    {copiedId === program._id ? (
-                      <>
-                        <Check size={20} aria-hidden="true" /> Copied
-                      </>
-                    ) : (
-                      <>
-                        <Copy size={20} aria-hidden="true" /> Copy
-                      </>
-                    )}
-                  </Button>
+                  <CopyButton text={program.joinCode} />
 
                   <Button
                     variant="secondary"
