@@ -6,6 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import Program from '../models/Program.js';
 import Question from '../models/Question.js';
+import Result from '../models/Result.js';
 import User from '../models/User.js';
 import { parseQuestions } from '../services/questionImport.js';
 
@@ -35,6 +36,8 @@ export async function listPrograms(req, res) {
   res.json(result);
 }
 
+const uploadsDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'uploads');
+
 // No 0/O or 1/I, so the code is easy to copy by hand
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
@@ -62,7 +65,26 @@ function readDetails(body) {
     throw badRequest('Target score must be between 0 and 100');
   }
   if (!Array.isArray(topics)) throw badRequest('Topics must be a list');
+  assertNames(topics);
   return { name: name.trim(), description, targetScore: score, topics, published };
+}
+
+function conflict(message) {
+  const error = new Error(message);
+  error.status = 409;
+  return error;
+}
+
+// Every topic and skill needs a name. The message tells the teacher what to fix.
+function assertNames(topics) {
+  topics.forEach((topic) => {
+    if (typeof topic?.name !== 'string' || !topic.name.trim()) throw badRequest('Every topic needs a name');
+    (topic.skills ?? []).forEach((skill) => {
+      if (typeof skill?.name !== 'string' || !skill.name.trim()) {
+        throw badRequest(`Every skill in "${topic.name.trim()}" needs a name`);
+      }
+    });
+  });
 }
 
 // The program as the client expects it (see CONVENTIONS.md)
@@ -125,6 +147,48 @@ export async function getProgram(req, res) {
   res.json(toResponse(req.program, await countQuestionsByTopic(req.program._id)));
 }
 
+// A skill that students already answered cannot be deleted, because their progress points to it.
+// Renaming is fine. Removing a topic removes its skills, so they are checked too.
+async function assertNothingPracticed(programId, removedSkills) {
+  if (removedSkills.length === 0) return;
+
+  const practiced = new Set(
+    (
+      await Result.distinct('answers.skillId', {
+        program: programId,
+        'answers.skillId': { $in: removedSkills.map((skill) => skill._id) },
+      })
+    ).map(String)
+  );
+  const blocked = removedSkills.filter((skill) => practiced.has(String(skill._id)));
+  if (blocked.length === 0) return;
+
+  const [first, ...others] = blocked;
+  const what = first.topicRemoved ? `the topic "${first.topic.name}"` : `the skill "${first.name}"`;
+  const more = others.length ? ` (and ${others.length} more)` : '';
+  throw conflict(
+    `You cannot delete ${what}${more}, because students have already practiced it. You can rename it instead.`
+  );
+}
+
+// Questions and PDF files of removed topics and skills have no use any more
+async function cleanUpRemoved(programId, removedTopics, removedSkills) {
+  if (removedTopics.length === 0 && removedSkills.length === 0) return;
+
+  await Question.deleteMany({
+    program: programId,
+    $or: [
+      { topicId: { $in: removedTopics.map((topic) => topic._id) } },
+      { skillId: { $in: removedSkills.map((skill) => skill._id) } },
+    ],
+  });
+  await Promise.all(
+    removedTopics
+      .filter((topic) => topic.pdfUrl)
+      .map((topic) => unlink(path.join(uploadsDir, path.basename(topic.pdfUrl))).catch(() => {}))
+  );
+}
+
 // A program can be published only with a topic, a skill and a question
 async function assertCanPublish(program) {
   if (program.topics.length === 0) throw badRequest('Add at least one topic before publishing');
@@ -145,6 +209,16 @@ export async function updateProgram(req, res) {
   const details = readDetails(req.body);
 
   const findById = (list, id) => (id ? list.find((item) => String(item._id) === String(id)) : undefined);
+
+  const kept = new Set(details.topics.map((topic) => String(topic?._id)));
+  const keptSkills = new Set(details.topics.flatMap((topic) => (topic?.skills ?? []).map((skill) => String(skill?._id))));
+  const removedTopics = program.topics.filter((topic) => !kept.has(String(topic._id)));
+  const removedSkills = program.topics.flatMap((topic) =>
+    topic.skills
+      .filter((skill) => !keptSkills.has(String(skill._id)))
+      .map((skill) => ({ _id: skill._id, name: skill.name, topic, topicRemoved: removedTopics.includes(topic) }))
+  );
+  await assertNothingPracticed(program._id, removedSkills);
 
   const topics = details.topics.map((incoming) => {
     const topic = findById(program.topics, incoming?._id);
@@ -170,11 +244,10 @@ export async function updateProgram(req, res) {
     program.published = details.published;
   }
   await program.save();
+  await cleanUpRemoved(program._id, removedTopics, removedSkills);
 
   res.json(toResponse(program, await countQuestionsByTopic(program._id)));
 }
-
-const uploadsDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'uploads');
 
 // Saves the PDF of a topic: the file address and the original name
 export async function uploadTopicPdf(req, res) {
