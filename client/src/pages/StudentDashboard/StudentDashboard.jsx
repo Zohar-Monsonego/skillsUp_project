@@ -6,10 +6,12 @@ import MaterialsModal from './MaterialsModal.jsx';
 import SkillProgress from './SkillProgress.jsx';
 import styles from './StudentDashboard.module.css';
 import Sidebar from '../../components/Sidebar.jsx';
-import { House } from 'lucide-react';
+import { House, Sparkles } from 'lucide-react';
 import EmptyState from '../../components/EmptyState.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import JoinCourse from './JoinCourse.jsx';
+import StudentAssistant from './StudentAssistant.jsx';
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { getDashboard } from '../../api/student.api.js';
 import { QUERY_KEYS } from '../../constants.js';
@@ -22,21 +24,44 @@ export default function StudentDashboard() {
   });
 
   const { user, logout } = useAuth();
+  // 'home' or 'tutor'
+  const [activeView, setActiveView] = useState('home');
   const items = [
     {
       label: 'Home',
       icon: House,
-      active: true,
+      active: activeView === 'home',
+      onClick: () => setActiveView('home'),
     },
     {
       label: 'My Progress',
       active: false,
+    },
+    {
+      label: 'AI Tutor',
+      icon: Sparkles,
+      active: activeView === 'tutor',
+      onClick: () => setActiveView('tutor'),
     },
   ];
   return (
     <div className="layout">
       <Sidebar items={items} roleLabel={'Student'} onLogout={logout} />
       <main className={`page ${styles.root}`}>
+        {activeView === 'tutor' ? renderTutor() : renderHome()}
+      </main>
+    </div>
+  );
+
+  function renderTutor() {
+    if (isPending) return <p className="muted">Loading...</p>;
+    if (error) return <p className="message message-error">{error.message}</p>;
+    return <StudentAssistant programs={data.programs} />;
+  }
+
+  function renderHome() {
+    return (
+      <>
         <div className="row-between">
           <div>
             <h1>{`Welcome back, ${user?.name?.split(' ')[0]}`}</h1>
@@ -49,7 +74,7 @@ export default function StudentDashboard() {
         <h2>My courses</h2>
         <div className="grid">
           {isPending && <p className="muted">Loading...</p>}
-          {error && <p className="message message-errro">{error.message}</p>}
+          {error && <p className="message message-error">{error.message}</p>}
 
           {data &&
             data.programs.map((program) => {
@@ -59,7 +84,7 @@ export default function StudentDashboard() {
 
         <MaterialsModal />
         <SkillProgress />
-      </main>
-    </div>
-  );
+      </>
+    );
+  }
 }
