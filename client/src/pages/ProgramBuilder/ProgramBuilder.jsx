@@ -86,6 +86,7 @@ export default function ProgramBuilder() {
 function Builder({ initial, isEdit }) {
   const [programDetails, setProgramDetails] = useState(initial);
   const [step, setStep] = useState(0);
+  const [formError, setFormError] = useState('');
   const navigate = useNavigate();
   const isFirst = step === 0;
   const isLast = step === STEPS.length - 1;
@@ -116,12 +117,32 @@ function Builder({ initial, isEdit }) {
     },
   });
 
+  // Checks the details before leaving step 1, so the teacher sees what to fix right here
+  const detailsError = () => {
+    if (!programDetails.name.trim()) return 'Program name is required';
+    const score = Number(programDetails.targetScore);
+    if (programDetails.targetScore === '' || !Number.isFinite(score) || score < 0 || score > 100) {
+      return 'Target score must be between 0 and 100';
+    }
+    return '';
+  };
+
   // Leaving step 2 saves the program, because file uploads need topic ids
   const goNext = () => {
+    const error = step === 0 ? detailsError() : '';
+    setFormError(error);
+    if (error) return;
     if (step === 1) saveDraft.mutate(programDetails);
     else setStep(step + 1);
   };
-  const goBack = () => (isFirst ? navigate(PATHS.teacher) : setStep(step - 1));
+
+  const goBack = () => {
+    setFormError('');
+    saveDraft.reset();
+    publish.reset();
+    if (isFirst) navigate(PATHS.teacher);
+    else setStep(step - 1);
+  };
 
   return (
     <main className={`page ${styles.root}`}>
@@ -164,6 +185,11 @@ function Builder({ initial, isEdit }) {
         )}
       </div>
 
+      {formError && step === 0 && (
+        <p className="message message-error" role="alert">
+          {formError}
+        </p>
+      )}
       {saveDraft.isError && step === 1 && (
         <p className="message message-error" role="alert">
           {saveDraft.error.message}
@@ -183,11 +209,11 @@ function Builder({ initial, isEdit }) {
         {isLast ? (
           <Button onClick={() => publish.mutate()} disabled={publish.isPending}>
             <CheckCircle2 size={18} aria-hidden="true" />
-            Save and publish
+            {publish.isPending ? 'Publishing...' : 'Save and publish'}
           </Button>
         ) : (
           <Button onClick={goNext} disabled={saveDraft.isPending}>
-            Continue
+            {saveDraft.isPending ? 'Saving...' : 'Continue'}
             <ArrowRight size={18} aria-hidden="true" />
           </Button>
         )}

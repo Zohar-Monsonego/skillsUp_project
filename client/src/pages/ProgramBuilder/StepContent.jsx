@@ -2,7 +2,7 @@
 
 import { useRef, useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
-import { CheckCircle2, FileText, Upload } from 'lucide-react';
+import { CheckCircle2, ExternalLink, FileText, Upload } from 'lucide-react';
 import { importQuestions, uploadPdf } from '../../api/programs.api.js';
 import styles from './StepContent.module.css';
 
@@ -123,6 +123,12 @@ export default function StepContent({ details, onDetailsChange }) {
               pending={pdf.isPending}
               onFile={pdf.mutate}
             />
+            {topic.pdfUrl && (
+              <a href={topic.pdfUrl} target="_blank" rel="noreferrer" className={styles.openLink}>
+                <ExternalLink size={16} aria-hidden="true" />
+                Open the file
+              </a>
+            )}
             {pdf.isError && (
               <p className="message message-error" role="alert">
                 {pdf.error.message}
@@ -138,7 +144,12 @@ export default function StepContent({ details, onDetailsChange }) {
               id="questions-file"
               icon={Upload}
               accept=".json,application/json"
-              title={fileName[topic._id] || 'No file yet'}
+              title={
+                fileName[topic._id] ||
+                (topic.questionsCount
+                  ? `${topic.questionsCount} questions imported`
+                  : 'No file yet')
+              }
               hint="Choose a JSON questions file"
               pending={questions.isPending}
               onFile={questions.mutate}
