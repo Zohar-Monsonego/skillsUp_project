@@ -1,12 +1,12 @@
 // Owner: Dev C (ג)
 
-import styles from "./CourseCard.module.css";
-import Card from "../../components/Card.jsx";
-import ProgressBar from "../../components/ProgressBar.jsx";
-import { formatScore, SKILL_STATUS, PATHS } from "../../constants.js";
-import { ArrowRight, BookOpen, Layers } from "lucide-react";
-import { useNavigate } from "react-router";
-import Button from "../../components/Button.jsx";
+import styles from './CourseCard.module.css';
+import Card from '../../components/Card.jsx';
+import ProgressBar from '../../components/ProgressBar.jsx';
+import { formatScore, SKILL_STATUS, PATHS } from '../../constants.js';
+import { ArrowRight, BookOpen, Layers } from 'lucide-react';
+import { useNavigate } from 'react-router';
+import Button from '../../components/Button.jsx';
 
 export default function CourseCard({ program }) {
   const navigate = useNavigate();
@@ -16,7 +16,7 @@ export default function CourseCard({ program }) {
 
   return (
     <Card className={styles.root}>
-      <div className="stack">
+      <div className={`stack ${styles.content}`}>
         <div>
           <h3>{program.name}</h3>
           <p className="hint">{`${program.topics.length} topics, ${program.totalSkills} skills`}</p>
@@ -30,20 +30,19 @@ export default function CourseCard({ program }) {
             >{`${program.achievedSkills} of ${program.totalSkills}`}</sapn>
           </div>
 
-          <ProgressBar value={percent} label={"skills mastered"} />
+          <ProgressBar value={percent} label={'skills mastered'} />
         </div>
 
         {program.topics.map((topic) => (
           <div key={topic._id} className={styles.topic}>
-            <Layers
-              size={24}
-              color={SKILL_STATUS[topic.status].color}
-              aria-hidden="true"
-            />
+            <Layers size={24} color={SKILL_STATUS[topic.status].color} aria-hidden="true" />
             <div className={styles.topicInfo}>
-              <div className="row-between">
-                <span style={{ fontSize: 15 }}>{topic.name}</span>
-                <span style={{ color: SKILL_STATUS[topic.status].color }}>
+              <div className={styles.topicRow}>
+                <span className={styles.topicName}>{topic.name}</span>
+                <span
+                  className={styles.score}
+                  style={{ color: SKILL_STATUS[topic.status].color, whiteSpace: 'nowrap' }}
+                >
                   {formatScore(topic.score)}
                 </span>
               </div>
@@ -56,10 +55,7 @@ export default function CourseCard({ program }) {
               />
             </div>
 
-            <Button
-              variant="icon"
-              aria-label={`Study materials: ${topic.name}`}
-            >
+            <Button variant="icon" aria-label={`Study materials: ${topic.name}`}>
               <BookOpen size={20} />
             </Button>
             <Button
@@ -72,13 +68,12 @@ export default function CourseCard({ program }) {
           </div>
         ))}
 
-        <Button
-          aria-label={"start practice button"}
-          onClick={() => navigate(PATHS.quiz(program._id))}
-        >
-          Start practice
-          <ArrowRight size={15} />
-        </Button>
+        <div className={styles.start}>
+          <Button onClick={() => navigate(PATHS.quiz(program._id))}>
+            Start practice
+            <ArrowRight size={20} />
+          </Button>
+        </div>
       </div>
     </Card>
   );

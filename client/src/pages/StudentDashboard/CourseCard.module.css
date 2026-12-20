@@ -24,4 +24,33 @@
   flex: 1;
   display: grid;
   gap: var(--space-1);
+  font-size: var(--text-sm);
+}
+
+.topicRow {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-1);
+}
+
+/* A long name gets "..." instead of breaking the line */
+.topicName {
+  font-size: 15px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.score {
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+
+.content {
+  height: 100%;
+}
+
+.start {
+  margin-top: auto;
+  display: grid;
 }
