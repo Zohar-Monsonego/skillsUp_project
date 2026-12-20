@@ -75,8 +75,17 @@ export function calculateProgress(program, results) {
     };
   });
 
-  // topics.forEach((t) => console.log(t.name, t.score, t.status));
   const allSkills = topics.flatMap((topic) => topic.skills);
+
+  //finding the most low scored skill to be recommended to practice later
+  const candidates = allSkills.filter((skill) => {
+    return skill.score !== null && skill.status !== SKILL_STATUS.ACHIEVED;
+  });
+
+  const recommendedSkill =
+    candidates.length === 0
+      ? null
+      : candidates.reduce((lowest, skill) => (skill.score < lowest.score ? skill : lowest));
 
   const totalSkills = allSkills.length;
 
@@ -90,5 +99,7 @@ export function calculateProgress(program, results) {
     achievedSkills: achievedSkills,
     totalSkills: totalSkills,
     topics,
+    recommended: recommendedSkill,
+    targetScore: program.targetScore,
   };
 }
