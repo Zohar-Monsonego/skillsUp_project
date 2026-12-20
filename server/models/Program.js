@@ -13,6 +13,7 @@ const topicSchema = new mongoose.Schema({
   name: { type: String, required: true, trim: true },
   text: { type: String, default: '' },
   pdfUrl: { type: String, default: '' },
+  pdfName: { type: String, default: '' }, // the original file name, shown to the teacher and the student
   skills: [skillSchema],
 });
 
