@@ -14,41 +14,6 @@ import { useQuery } from '@tanstack/react-query';
 import { getDashboard } from '../../api/student.api.js';
 import { QUERY_KEYS } from '../../constants.js';
 
-const samplePrograms = [
-  {
-    _id: '1',
-    name: 'Cyber Training',
-    achievedSkills: 4,
-    totalSkills: 8,
-    topics: [
-      { _id: 't1', name: 'Programming', score: 77, status: 'achieved' },
-      { _id: 't2', name: 'Networks', score: 67, status: 'practice' },
-    ],
-  },
-
-  {
-    _id: '2',
-    name: 'Web Development',
-    achievedSkills: 4,
-    totalSkills: 8,
-    topics: [
-      { _id: 't3', name: 'HTML', score: 77, status: 'practice' },
-      { _id: 't4', name: 'React', score: 67, status: 'practice' },
-    ],
-  },
-
-  {
-    _id: '3',
-    name: 'Databases',
-    achievedSkills: 4,
-    totalSkills: 8,
-    topics: [
-      { _id: 't5', name: 'SQL', score: null, status: 'not-tested' },
-      { _id: 't6', name: 'MongoDB', score: null, status: 'not-tested' },
-    ],
-  },
-];
-
 export default function StudentDashboard() {
   //getting the student's programs data from the server
   const { data, isPending, error } = useQuery({

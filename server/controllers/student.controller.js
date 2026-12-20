@@ -3,6 +3,8 @@
 import User from '../models/User.js';
 import Program from '../models/Program.js';
 import { SKILL_STATUS } from '../constants.js';
+import Result from '../models/Result.js';
+import { calculateProgress } from '../services/progress.js';
 
 export async function joinProgram(req, res) {
   //the user's id who wants to add a course
@@ -44,26 +46,14 @@ export async function getDashboard(req, res) {
 
   const student = await User.findById(userId).populate('programs');
 
-  const programs = student.programs.map((program) => {
-    return {
-      _id: program._id,
-      name: program.name,
-      achievedSkills: 0,
-      totalSkills: program.topics.reduce((sum, topic) => sum + topic.skills.length, 0),
-      topics: program.topics.map((topic) => {
-        return {
-          _id: topic._id,
-          name: topic.name,
-          score: null,
-          status: SKILL_STATUS.NOT_TESTED,
-          text: topic.text,
-          pdfUrl: topic.pdfUrl,
-        };
-      }),
-    };
-  });
+  //the results of all the student tests
+  const results = await Result.find({ student: userId });
 
-  console.log(programs);
+  const programs = student.programs.map((program) => {
+    //filtering only the tests of this program and calculating the results for this program
+    const programResults = results.filter((r) => r.program.equals(program._id));
+    return calculateProgress(program, programResults);
+  });
 
   res.status(200).json({ programs });
 }
