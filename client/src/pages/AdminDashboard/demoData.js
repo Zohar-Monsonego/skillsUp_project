@@ -6,7 +6,7 @@
 // When a route works, set its flag below to false. When both work, delete this file.
 
 // One flag for each route, so each one moves to the server when it is ready
-export const USE_DEMO_PROGRAMS = true; // GET /api/programs (Dev B)
+export const USE_DEMO_PROGRAMS = false; // GET /api/programs (Dev B)
 export const USE_DEMO_ANALYTICS = true; // GET /api/programs/:id/analytics (Dev C)
 
 // Returns the data after a short wait, like a real request, so the loading state shows
