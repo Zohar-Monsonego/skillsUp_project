@@ -82,7 +82,6 @@ export default function StudentDashboard() {
             })}
         </div>
 
-        <MaterialsModal />
         <SkillProgress />
       </>
     );

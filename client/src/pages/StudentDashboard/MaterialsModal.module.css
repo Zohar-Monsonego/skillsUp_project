@@ -2,3 +2,41 @@
 
 .root {
 }
+
+/* PDF row: icon, file name, and "PDF" label on the right */
+.pdf {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 0.15s;
+}
+
+.pdf:hover {
+  border-color: var(--color-border-active);
+}
+
+.pdfIcon {
+  color: var(--color-purple);
+  flex-shrink: 0;
+}
+
+.pdfName {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pdfLabel {
+  margin-left: auto;
+}
+
+/* Full-width button at the bottom */
+.start {
+  display: grid;
+}
