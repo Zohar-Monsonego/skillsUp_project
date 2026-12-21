@@ -1,6 +1,6 @@
 // Owner: Dev B (ב)
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Layers, Plus, Trash2, X } from 'lucide-react';
 import Button from '../../components/Button.jsx';
 import styles from './StepTopics.module.css';
@@ -8,26 +8,151 @@ import styles from './StepTopics.module.css';
 // New items have no _id yet, so they get a temporary key for React
 const newKey = () => crypto.randomUUID();
 
+const sameName = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
+const skillId = (skill) => skill._id ?? skill.key;
+
+// The skills of one topic as chips.
+// Add skill and clicking a chip both open an input inside a chip, and only one chip is edited at a time.
+function SkillChips({ skills, onChange }) {
+  // null: nothing is edited. { id: null }: a new chip. { id: <skill id> }: an existing chip.
+  const [editing, setEditing] = useState(null);
+  const [draft, setDraft] = useState('');
+  const [error, setError] = useState('');
+  const cancelled = useRef(false); // Escape was pressed, so the blur that follows must not save
+
+  const open = (id, text) => {
+    cancelled.current = false;
+    setEditing({ id });
+    setDraft(text);
+    setError('');
+  };
+
+  const close = () => {
+    setEditing(null);
+    setDraft('');
+    setError('');
+  };
+
+  // Saves the draft. Returns 'saved', 'empty' (nothing to save) or 'duplicate' (the name exists in this topic).
+  const commit = () => {
+    const name = draft.trim();
+    if (!name) return 'empty';
+    if (skills.some((skill) => skillId(skill) !== editing.id && sameName(skill.name, name))) {
+      setError('already exists');
+      return 'duplicate';
+    }
+    if (editing.id === null) {
+      onChange([...skills, { key: newKey(), name }]);
+    } else {
+      onChange(skills.map((skill) => (skillId(skill) === editing.id ? { ...skill, name } : skill)));
+    }
+    return 'saved';
+  };
+
+  const handleKeyDown = (event) => {
+    if (event.key === 'Escape') {
+      cancelled.current = true;
+      close();
+    } else if (event.key === 'Enter') {
+      event.preventDefault();
+      const result = commit();
+      if (result === 'saved' && editing.id === null) {
+        setDraft(''); // a new chip stays open, to type the next skill
+        setError('');
+      } else if (result !== 'duplicate' && !(result === 'empty' && editing.id === null)) {
+        close();
+      }
+    }
+  };
+
+  const handleBlur = () => {
+    if (cancelled.current) {
+      cancelled.current = false;
+      return;
+    }
+    if (commit() !== 'duplicate') close();
+  };
+
+  // Opens another chip. The one that is open is saved first, as if the user had pressed Enter.
+  const switchTo = (id, text) => {
+    if (editing && commit() === 'duplicate') return;
+    open(id, text);
+  };
+
+  const removeSkill = (id) => {
+    onChange(skills.filter((skill) => skillId(skill) !== id));
+    if (editing?.id === id) close();
+  };
+
+  // A mouse press must not take the focus from the open chip, or its blur would move the buttons
+  const keepFocus = (event) => event.preventDefault();
+
+  const editor = (
+    <span className={`${styles.chip} ${error ? styles.chipError : styles.chipEditing}`}>
+      <input
+        autoFocus
+        className={styles.chipInput}
+        aria-label="Skill name"
+        aria-invalid={Boolean(error)}
+        style={{ width: `${Math.max(draft.length, 6) + 1}ch` }}
+        value={draft}
+        onChange={(event) => {
+          setDraft(event.target.value);
+          setError('');
+        }}
+        onFocus={(event) => event.target.select()}
+        onKeyDown={handleKeyDown}
+        onBlur={handleBlur}
+      />
+    </span>
+  );
+
+  return (
+    <>
+      <div className="row">
+        {skills.map((skill) => {
+          const id = skillId(skill);
+          if (editing?.id === id) return <span key={id}>{editor}</span>;
+          return (
+            <span key={id} className={styles.chip}>
+              <button
+                type="button"
+                className={styles.chipText}
+                onMouseDown={keepFocus}
+                onClick={() => switchTo(id, skill.name)}
+              >
+                {skill.name}
+              </button>
+              <button
+                type="button"
+                className={styles.chipRemove}
+                aria-label={`Delete skill ${skill.name}`}
+                onMouseDown={keepFocus}
+                onClick={() => removeSkill(id)}
+              >
+                <X size={16} aria-hidden="true" />
+              </button>
+            </span>
+          );
+        })}
+
+        {editing?.id === null && editor}
+
+        <Button variant="secondary" onMouseDown={keepFocus} onClick={() => switchTo(null, '')}>
+          <Plus size={20} aria-hidden="true" />
+          Add skill
+        </Button>
+      </div>
+      {error && (
+        <span className="field-error" role="alert">
+          {error}
+        </span>
+      )}
+    </>
+  );
+}
+
 function TopicCard({ topic, onChange, onRemove }) {
-  const [newSkill, setNewSkill] = useState('');
-
-  const addSkill = (event) => {
-    event.preventDefault();
-    const name = newSkill.trim();
-    if (!name) return;
-    onChange({ ...topic, skills: [...topic.skills, { key: newKey(), name }] });
-    setNewSkill('');
-  };
-
-  const renameSkill = (skillIndex, name) => {
-    const skills = topic.skills.map((skill, i) => (i === skillIndex ? { ...skill, name } : skill));
-    onChange({ ...topic, skills });
-  };
-
-  const removeSkill = (skillIndex) => {
-    onChange({ ...topic, skills: topic.skills.filter((_, i) => i !== skillIndex) });
-  };
-
   return (
     <div className={styles.topic}>
       <div className={styles.header}>
@@ -44,41 +169,7 @@ function TopicCard({ topic, onChange, onRemove }) {
         </Button>
       </div>
 
-      <div className="row">
-        {topic.skills.map((skill, skillIndex) => (
-          <span key={skill._id ?? skill.key ?? skillIndex} className={styles.chip}>
-            <input
-              className={styles.chipName}
-              aria-label="Skill name"
-              size={Math.max(skill.name.length, 3)}
-              value={skill.name}
-              onChange={(event) => renameSkill(skillIndex, event.target.value)}
-            />
-            <button
-              type="button"
-              className={styles.chipRemove}
-              onClick={() => removeSkill(skillIndex)}
-              aria-label={`Delete skill ${skill.name}`}
-            >
-              <X size={16} aria-hidden="true" />
-            </button>
-          </span>
-        ))}
-
-        <form className="row" onSubmit={addSkill}>
-          <input
-            className={styles.newSkill}
-            aria-label="New skill"
-            placeholder="New skill"
-            value={newSkill}
-            onChange={(event) => setNewSkill(event.target.value)}
-          />
-          <Button variant="secondary" type="submit">
-            <Plus size={20} aria-hidden="true" />
-            Add skill
-          </Button>
-        </form>
-      </div>
+      <SkillChips skills={topic.skills} onChange={(skills) => onChange({ ...topic, skills })} />
     </div>
   );
 }
@@ -91,8 +182,7 @@ export default function StepTopics({ details, onDetailsChange }) {
   const updateTopic = (topicIndex, updated) =>
     setTopics(details.topics.map((topic, i) => (i === topicIndex ? updated : topic)));
 
-  const removeTopic = (topicIndex) =>
-    setTopics(details.topics.filter((_, i) => i !== topicIndex));
+  const removeTopic = (topicIndex) => setTopics(details.topics.filter((_, i) => i !== topicIndex));
 
   return (
     <div className="stack">
