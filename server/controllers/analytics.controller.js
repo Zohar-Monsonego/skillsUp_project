@@ -21,12 +21,19 @@ export async function getAnalytics(req, res) {
 
     const studentAvg = studentAverage(studentResults);
 
+    const { achievedSkills, totalSkills, recommended } = studentProgress;
+
     return {
       _id: student._id,
       name: student.name,
       average: studentAvg,
-      achievedSkills: studentProgress.achievedSkills,
-      totalSkills: studentProgress.totalSkills,
+      // % of skills achieved, a whole number
+      mastery: totalSkills > 0 ? Math.round((achievedSkills / totalSkills) * 100) : 0,
+      // the lowest skill below target, or null
+      weakestSkill: recommended ? { _id: recommended._id, name: recommended.name } : null,
+      // used below for "completed" and the topics, not sent
+      achievedSkills,
+      totalSkills,
       topics: studentProgress.topics,
     };
   });
@@ -44,12 +51,20 @@ export async function getAnalytics(req, res) {
     return { _id: topic._id, name: topic.name, score: average(scores) };
   });
 
+  // The shape agreed in CONVENTIONS.md
   res.json({
     studentsCount: studentsAnalytics.length,
-    classAverage,
-    completed,
+    average: classAverage,
+    completedCount: completed,
+    targetScore: program.targetScore,
     topics,
-    students: studentsAnalytics.map(({ topics, ...rest }) => rest),
+    students: studentsAnalytics.map(({ _id, name, average, mastery, weakestSkill }) => ({
+      _id,
+      name,
+      average,
+      mastery,
+      weakestSkill,
+    })),
   });
 }
 
