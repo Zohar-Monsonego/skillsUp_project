@@ -1,4 +1,58 @@
-/* Owner: Dev D (ד) */
-
 .root {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 32px 20px;
+  color: #f5f5f5;
+}
+
+.header {
+  margin-bottom: 24px;
+}
+
+.header h1 {
+  margin: 24px 0 10px;
+}
+
+.header p {
+  color: #a1a1aa;
+}
+
+.progressTrack {
+  height: 8px;
+  background: #30303d;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  background: #a78bfa;
+  transition: width 0.3s ease;
+}
+
+.progressText {
+  color: #a1a1aa;
+  margin: 12px 0 24px;
+}
+
+.navigation {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.navigation button,
+.header button {
+  padding: 12px 24px;
+  border: 1px solid #8b5cf6;
+  border-radius: 8px;
+  background: #7c3aed;
+  color: white;
+  cursor: pointer;
+}
+
+.navigation button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
 }
