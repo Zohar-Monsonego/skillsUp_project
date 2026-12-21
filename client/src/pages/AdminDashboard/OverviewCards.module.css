@@ -1,0 +1,21 @@
+/* Owner: Dev A (א) */
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  text-align: center;
+}
+
+.turquoise {
+  color: var(--color-turquoise);
+}
+
+.purple {
+  color: var(--color-purple);
+}
+
+.orange {
+  color: var(--color-orange);
+}

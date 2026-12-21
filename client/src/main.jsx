@@ -15,7 +15,9 @@ const queryClient = new QueryClient();
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     {/* The Client ID comes from client/.env: VITE_GOOGLE_CLIENT_ID */}
-    <GoogleOAuthProvider clientId={import.meta.env.VITE_GOOGLE_CLIENT_ID}>
+    {/* locale="en": otherwise Google draws its button in the computer's language,
+        and in Hebrew (right to left) its logo covers the text */}
+    <GoogleOAuthProvider clientId={import.meta.env.VITE_GOOGLE_CLIENT_ID} locale="en">
       <QueryClientProvider client={queryClient}>
         <BrowserRouter>
           <AuthProvider>

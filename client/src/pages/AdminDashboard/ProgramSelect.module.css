@@ -1,0 +1,110 @@
+/* Owner: Dev A (א) */
+
+/* "Program" next to the list, as in the mockup */
+.root {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.label {
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.control {
+  position: relative;
+  width: 240px;
+  max-width: 100%;
+}
+
+/* The closed list: looks like the inputs in global.css */
+.button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1);
+  width: 100%;
+  min-height: var(--control-height);
+  padding: 0 var(--space-2);
+  background: var(--color-input);
+  border: 1px solid var(--color-border-input);
+  border-radius: var(--radius-md);
+  text-align: left;
+}
+
+.button:hover,
+.buttonOpen {
+  border-color: var(--color-border-active);
+}
+
+.value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chevron {
+  flex-shrink: 0;
+  color: var(--color-text-muted);
+  transition: transform 0.15s ease;
+}
+
+.chevronOpen {
+  transform: rotate(180deg);
+}
+
+/* The open list, under the button */
+.list {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  max-height: 280px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: var(--color-card);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-primary);
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1);
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  color: var(--color-text-soft);
+  cursor: pointer;
+}
+
+.active {
+  background: var(--color-active);
+  color: var(--color-text);
+}
+
+.selected {
+  color: var(--color-text);
+  font-weight: 500;
+}
+
+.check {
+  flex-shrink: 0;
+  color: var(--color-purple);
+}
+
+@media (max-width: 768px) {
+  .root {
+    width: 100%;
+  }
+
+  .control {
+    flex: 1;
+    width: auto;
+  }
+}

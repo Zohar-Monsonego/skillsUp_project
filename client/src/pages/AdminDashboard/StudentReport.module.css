@@ -1,4 +1,21 @@
 /* Owner: Dev A (א) */
 
-.root {
+.skills {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.skill {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.score {
+  font-size: var(--text-sm);
+  font-weight: 500;
 }

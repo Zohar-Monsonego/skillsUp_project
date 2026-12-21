@@ -1,4 +1,10 @@
-/* Owner: Dev B (ב) */
-
-.root {
+.columns {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: var(--space-3);
+}
+@media (max-width: 768px) {
+  .columns {
+    grid-template-columns: 1fr;
+  }
 }

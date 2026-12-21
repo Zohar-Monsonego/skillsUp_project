@@ -1,39 +1,90 @@
 // Owner: Dev C (ג)
 
-import SummaryCards from "./SummaryCards.jsx";
-import CourseCard from "./CourseCard.jsx";
-import JoinCourse from "./JoinCourse.jsx";
-import MaterialsModal from "./MaterialsModal.jsx";
-import SkillProgress from "./SkillProgress.jsx";
-import styles from "./StudentDashboard.module.css";
-import Sidebar from "../../components/Sidebar.jsx";
-import { House } from "lucide-react";
-import EmptyState from "../../components/EmptyState.jsx";
+import SummaryCards from './SummaryCards.jsx';
+import CourseCard from './CourseCard.jsx';
+import MaterialsModal from './MaterialsModal.jsx';
+import SkillProgress from './SkillProgress.jsx';
+import styles from './StudentDashboard.module.css';
+import Sidebar from '../../components/Sidebar.jsx';
+import { House, Sparkles } from 'lucide-react';
+import EmptyState from '../../components/EmptyState.jsx';
+import { useAuth } from '../../context/AuthContext.jsx';
+import JoinCourse from './JoinCourse.jsx';
+import StudentAssistant from './StudentAssistant.jsx';
+import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { getDashboard } from '../../api/student.api.js';
+import { QUERY_KEYS } from '../../constants.js';
 
-// TODO: replace this with the real page. For now it only shows that its parts load.
 export default function StudentDashboard() {
+  //getting the student's programs data from the server
+  const { data, isPending, error } = useQuery({
+    queryKey: QUERY_KEYS.dashboard,
+    queryFn: getDashboard,
+  });
+
+  const { user, logout } = useAuth();
+  // 'home' or 'tutor'
+  const [activeView, setActiveView] = useState('home');
   const items = [
     {
-      label: "Home",
+      label: 'Home',
       icon: House,
-      active: true,
+      active: activeView === 'home',
+      onClick: () => setActiveView('home'),
     },
     {
-      label: "My Progress",
+      label: 'My Progress',
       active: false,
+    },
+    {
+      label: 'AI Tutor',
+      icon: Sparkles,
+      active: activeView === 'tutor',
+      onClick: () => setActiveView('tutor'),
     },
   ];
   return (
     <div className="layout">
-      <Sidebar items={items} roleLabel={"Student"} />
+      <Sidebar items={items} roleLabel={'Student'} onLogout={logout} />
       <main className={`page ${styles.root}`}>
-        <h1>Student home</h1>
-        <SummaryCards />
-        <CourseCard />
-        <JoinCourse />
-        <MaterialsModal />
-        <SkillProgress />
+        {activeView === 'tutor' ? renderTutor() : renderHome()}
       </main>
     </div>
   );
+
+  function renderTutor() {
+    if (isPending) return <p className="muted">Loading...</p>;
+    if (error) return <p className="message message-error">{error.message}</p>;
+    return <StudentAssistant programs={data.programs} />;
+  }
+
+  function renderHome() {
+    return (
+      <>
+        <div className="row-between">
+          <div>
+            <h1>{`Welcome back, ${user?.name?.split(' ')[0]}`}</h1>
+            <p className="muted">Pick a course and go straight to practice</p>
+          </div>
+          <JoinCourse />
+        </div>
+
+        <SummaryCards />
+        <h2>My courses</h2>
+        <div className="grid">
+          {isPending && <p className="muted">Loading...</p>}
+          {error && <p className="message message-error">{error.message}</p>}
+
+          {data &&
+            data.programs.map((program) => {
+              return <CourseCard key={program._id} program={program} />;
+            })}
+        </div>
+
+        <MaterialsModal />
+        <SkillProgress />
+      </>
+    );
+  }
 }
