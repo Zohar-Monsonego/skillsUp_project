@@ -2,3 +2,57 @@
 
 .root {
 }
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tab {
+  padding: 8px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+}
+
+.tab:hover {
+  border-color: var(--color-border-active);
+}
+
+.active {
+  background: var(--color-active);
+  border-color: var(--color-border-active);
+}
+
+/* Three topics in a row; fewer topics still keep the same column width */
+.topics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 32px;
+}
+
+.topic {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+}
+
+.topicName {
+  color: var(--color-purple);
+  font-size: 16px;
+}
+
+.skill {
+  display: grid;
+  gap: 6px;
+}
+
+.skillScore {
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
+}

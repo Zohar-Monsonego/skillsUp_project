@@ -4,7 +4,7 @@ import User from '../models/User.js';
 import Program from '../models/Program.js';
 import { SKILL_STATUS } from '../constants.js';
 import Result from '../models/Result.js';
-import { calculateProgress } from '../services/progress.js';
+import { calculateProgress, studentAverage } from '../services/progress.js';
 
 export async function joinProgram(req, res) {
   //the user's id who wants to add a course
@@ -55,5 +55,27 @@ export async function getDashboard(req, res) {
     return calculateProgress(program, programResults);
   });
 
-  res.status(200).json({ programs });
+  //---- calculations of the upper part of the student dashboard---
+
+  //the number of all the achieved skills of one student in all his programs
+  const achievedAll = programs.reduce((sum, program) => sum + program.achievedSkills, 0);
+
+  //the number of all the skills of one student in all his programs
+  const totalAll = programs.reduce((sum, program) => sum + program.totalSkills, 0);
+
+  //calculating the total progress of the student to show in his dashboard
+  const mastery = totalAll ? Math.round((achievedAll / totalAll) * 100) : null;
+
+  //calculating the total average of the student of all its general tests
+  const average = studentAverage(results);
+
+  //count the number of tests the student done
+  const quizCount = results.length;
+
+  res
+    .status(200)
+    .json({
+      programs,
+      summary: { mastery, average, quizCount, achievedSkills: achievedAll, totalSkills: totalAll },
+    });
 }
