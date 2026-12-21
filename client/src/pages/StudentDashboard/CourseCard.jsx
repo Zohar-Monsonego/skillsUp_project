@@ -25,9 +25,9 @@ export default function CourseCard({ program }) {
         <div className={styles.skills_mastered_div}>
           <div className="row-between">
             <span className="hint">Skills mastered</span>
-            <sapn
+            <span
               className={styles.skills_mastered}
-            >{`${program.achievedSkills} of ${program.totalSkills}`}</sapn>
+            >{`${program.achievedSkills} of ${program.totalSkills}`}</span>
           </div>
 
           <ProgressBar value={percent} label={'skills mastered'} />
