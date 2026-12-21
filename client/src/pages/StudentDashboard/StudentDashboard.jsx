@@ -82,7 +82,7 @@ export default function StudentDashboard() {
             })}
         </div>
 
-        <SkillProgress />
+        {data && <SkillProgress programs={data.programs} />}
       </>
     );
   }
