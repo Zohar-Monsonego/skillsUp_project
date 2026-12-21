@@ -5,10 +5,16 @@ import { getAnalytics } from '../../api/analytics.api.js';
 import { QUERY_KEYS } from '../../constants.js';
 import { USE_DEMO_ANALYTICS, demoAnalytics, demoRequest } from './demoData.js';
 
+// A real program (a MongoDB id) has no demo data of its own, so it gets one of the demo sets,
+// chosen by its id: always the same set for the same program, different sets for others.
+function pickDemoSet(programId) {
+  const sets = Object.values(demoAnalytics);
+  const sum = [...programId].reduce((total, char) => total + char.charCodeAt(0), 0);
+  return sets[sum % sets.length];
+}
+
 function fetchDemoAnalytics(programId) {
-  const analytics = demoAnalytics[programId];
-  if (!analytics) return Promise.reject(new Error('No demo data for this program'));
-  return demoRequest(analytics);
+  return demoRequest(demoAnalytics[programId] ?? pickDemoSet(programId));
 }
 
 // The class data of one program. Overview and Students use the same key,

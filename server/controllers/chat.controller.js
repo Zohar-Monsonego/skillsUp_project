@@ -3,9 +3,11 @@
 import Program from '../models/Program.js';
 import User from '../models/User.js';
 import Conversation from '../models/Conversation.js';
+import Result from '../models/Result.js';
 import { ROLES } from '../constants.js';
 import { chat } from '../services/ai.js';
 import { buildSystemPrompt } from '../services/chatPrompts.js';
+import { calculateProgress } from '../services/progress.js';
 
 const MAX_MESSAGE_LENGTH = 2000;
 // How many earlier messages the AI sees, and how many are kept in the database
@@ -30,6 +32,14 @@ async function loadProgram(req) {
 
   if (!allowed) throw fail(403, 'You do not have permission to do this');
   return program;
+}
+
+// The student's scores in this program, so the tutor can talk about weak skills.
+// Calculated again for every message, so a quiz the student just finished is included.
+async function loadStudentProgress(req, program) {
+  if (req.user.role !== ROLES.STUDENT) return undefined;
+  const results = await Result.find({ student: req.user.id, program: program._id });
+  return calculateProgress(program, results);
 }
 
 function toClient(message) {
@@ -60,8 +70,10 @@ export async function sendMessage(req, res) {
     .slice(-HISTORY_FOR_AI)
     .map(({ role, content: text }) => ({ role, content: text }));
 
+  const progress = await loadStudentProgress(req, program);
+
   const reply = await chat({
-    system: buildSystemPrompt(req.user.role, program),
+    system: buildSystemPrompt(req.user.role, program, progress),
     messages: [...history, { role: 'user', content }],
   });
 

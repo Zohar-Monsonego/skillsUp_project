@@ -19,9 +19,9 @@ const TEXTS = {
     title: 'AI Tutor',
     empty: 'Ask about the material, get an explanation, or plan what to practise next.',
     suggestions: [
-      'Explain the first topic to me in simple words',
+      'Which skills should I work on?',
+      'Explain my weakest topic in simple words',
       'Give me a practice question',
-      'How should I prepare for the quiz?',
     ],
   },
   [ROLES.TEACHER]: {
