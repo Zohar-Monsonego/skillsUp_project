@@ -7,7 +7,7 @@
 
 // One flag for each route, so each one moves to the server when it is ready
 export const USE_DEMO_PROGRAMS = false; // GET /api/programs (Dev B): ready
-export const USE_DEMO_ANALYTICS = true; // GET /api/programs/:id/analytics (Dev C)
+export const USE_DEMO_ANALYTICS = false; // GET /api/programs/:id/analytics (Dev C): ready
 export const USE_DEMO_REPORT = true; // GET /api/programs/:id/students/:studentId (Dev C)
 
 // Returns the data after a short wait, like a real request, so the loading state shows
