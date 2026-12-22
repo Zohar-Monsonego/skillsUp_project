@@ -5,30 +5,14 @@ import Modal from '../../components/Modal.jsx';
 import ProgressBar from '../../components/ProgressBar.jsx';
 import { getStudentReport } from '../../api/analytics.api.js';
 import { QUERY_KEYS, SKILL_STATUS, formatScore } from '../../constants.js';
-import { USE_DEMO_REPORT, demoReports, demoRequest } from './demoData.js';
 import styles from './StudentReport.module.css';
-
-// Until Dev C's report route is ready: a real student gets the skills of one of the demo
-// reports, chosen by the student's id. Name, average and mastery come from the real table row.
-function pickDemoReport(studentId) {
-  const reports = Object.values(demoReports);
-  const sum = [...String(studentId)].reduce((total, char) => total + char.charCodeAt(0), 0);
-  return reports[sum % reports.length];
-}
-
-function fetchReport(programId, student) {
-  if (!USE_DEMO_REPORT) return getStudentReport(programId, student._id);
-  const { skills } = demoReports[student._id] ?? pickDemoReport(student._id);
-  const { _id, name, average, mastery } = student;
-  return demoRequest({ _id, name, average, mastery, skills });
-}
 
 // A window with the score of one student in every skill.
 // student: the row from the Students table, or null when the window is closed.
 export default function StudentReport({ programId, student, onClose }) {
   const reportQuery = useQuery({
     queryKey: QUERY_KEYS.studentReport(programId, student?._id),
-    queryFn: () => fetchReport(programId, student),
+    queryFn: () => getStudentReport(programId, student._id),
     // Load only when the window is open
     enabled: Boolean(student),
   });
@@ -54,12 +38,6 @@ export default function StudentReport({ programId, student, onClose }) {
             ? 'No quiz taken yet'
             : `Average ${formatScore(average)}, mastery ${mastery}%`}
         </p>
-
-        {USE_DEMO_REPORT && (
-          <p className="message message-warning">
-            Demo skill scores: the report route is not ready yet.
-          </p>
-        )}
 
         {skills.length === 0 ? (
           <p className="muted">This program has no skills yet.</p>

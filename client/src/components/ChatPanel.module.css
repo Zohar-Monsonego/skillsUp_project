@@ -97,6 +97,11 @@
   margin: 0 var(--space-2) var(--space-1);
 }
 
+.remaining {
+  margin: 0 var(--space-2);
+  text-align: end;
+}
+
 .composer {
   display: flex;
   align-items: flex-end;
