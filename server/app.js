@@ -12,7 +12,10 @@ import chatRoutes from './routes/chat.routes.js';
 import { notFound, errorHandler } from './middleware/errorHandler.js';
 
 const app = express();
-const uploadsDir = path.join(path.dirname(fileURLToPath(import.meta.url)), 'uploads');
+const serverDir = path.dirname(fileURLToPath(import.meta.url));
+const uploadsDir = path.join(serverDir, 'uploads');
+// The built React app (client/dist), served by this server in production
+const clientDist = path.join(serverDir, '../client/dist');
 
 app.use(express.json());
 app.use('/uploads', express.static(uploadsDir));
@@ -25,6 +28,13 @@ app.use('/api/programs', analyticsRoutes);
 app.use('/api/student', studentRoutes);
 app.use('/api/quizzes', quizzesRoutes);
 app.use('/api/chat', chatRoutes);
+
+// The client: its files, and index.html for every other non-API path (react-router handles it)
+app.use(express.static(clientDist));
+app.get('/{*splat}', (req, res, next) => {
+  if (req.path.startsWith('/api') || req.path.startsWith('/uploads')) return next();
+  res.sendFile(path.join(clientDist, 'index.html'), (err) => err && next());
+});
 
 app.use(notFound);
 app.use(errorHandler);
