@@ -70,12 +70,10 @@ export async function getDashboard(req, res) {
   const average = studentAverage(results);
 
   //count the number of tests the student done
-  const quizCount = results.length;
+  const quizzesCount = results.length;
 
-  res
-    .status(200)
-    .json({
-      programs,
-      summary: { mastery, average, quizCount, achievedSkills: achievedAll, totalSkills: totalAll },
-    });
+  res.status(200).json({
+    programs,
+    summary: { mastery, average, quizzesCount, achievedSkills: achievedAll, totalSkills: totalAll },
+  });
 }

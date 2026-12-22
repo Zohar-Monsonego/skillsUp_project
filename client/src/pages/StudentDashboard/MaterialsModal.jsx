@@ -17,10 +17,10 @@ export default function MaterialsModal({ topic, programId, onClose }) {
     <section className={styles.root}>
       <Modal open={true} title={`${topic.name}: study materials`} onClose={onClose}>
         <div className="stack">
-          {!topic.text && !topic.pdfUrl && <p className="muted">No study materials yet</p>}
+          {!topic.text && !topic.pdfName && <p className="muted">No study materials yet</p>}
           {topic.text && <p>{topic.text}</p>}
-          {topic.pdfUrl && (
-            <a href={topic.pdfUrl} target="_blank" rel="noreferrer" className={styles.pdf}>
+          {topic.pdfName && (
+            <a href={topic.pdfName} target="_blank" rel="noreferrer" className={styles.pdf}>
               <FileText size={20} />
               <span>{topic.name} summary.pdf</span>
               <span className={`hint ${styles.pdfLabel}`}>PDF</span>

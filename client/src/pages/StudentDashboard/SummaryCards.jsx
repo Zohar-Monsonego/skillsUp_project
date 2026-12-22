@@ -34,7 +34,7 @@ export default function SummaryCards({ summary }) {
           <div className={styles.card_space}>
             <ClipboardList color="var(--color-turquoise)" />
             <div>
-              <p className={styles.number}>{summary.quizCount}</p>
+              <p className={styles.number}>{summary.quizzesCount}</p>
               <p className="hint">Tests completed</p>
             </div>
           </div>
