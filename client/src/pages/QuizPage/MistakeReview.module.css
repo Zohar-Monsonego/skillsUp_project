@@ -1,4 +1,114 @@
-/* Owner: Dev D (ד) */
-
 .root {
+  background: #15141e;
+  border: 1px solid #302b3d;
+  border-radius: 16px;
+  overflow: hidden;
+  margin-bottom: 24px;
+}
+
+.toggle {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  text-align: left;
+  padding: 22px;
+  background: transparent;
+  border: none;
+  color: #f5f3ff;
+  cursor: pointer;
+}
+
+.toggle:hover {
+  background: #211d2c;
+}
+
+.toggle h2 {
+  font-size: 18px;
+  margin: 0 0 8px;
+}
+
+.toggle span {
+  color: #a78bfa;
+  font-size: 14px;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 0 20px 20px;
+}
+
+.card {
+  background: #191722;
+  border: 1px solid #302b3d;
+  border-radius: 12px;
+  padding: 20px;
+}
+
+.questionNumber {
+  color: #a78bfa;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  margin: 0 0 10px;
+}
+
+.card h3 {
+  font-size: 17px;
+  margin: 0 0 18px;
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.option {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px;
+  background: #22212d;
+  border: 1px solid #39334b;
+  border-radius: 8px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.correct {
+  background: rgba(74, 222, 128, 0.08);
+  border-color: #4ade80;
+  color: #4ade80;
+}
+
+.incorrect {
+  background: rgba(248, 113, 113, 0.08);
+  border-color: #f87171;
+  color: #f87171;
+}
+
+.option small {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.perfect {
+  text-align: center;
+  padding: 24px;
+  background: rgba(74, 222, 128, 0.08);
+  border: 1px solid #4ade80;
+  border-radius: 14px;
+  color: #4ade80;
+  margin-bottom: 24px;
+}
+
+.perfect h2 {
+  margin: 0 0 10px;
+}
+
+.perfect p {
+  margin: 0;
 }
