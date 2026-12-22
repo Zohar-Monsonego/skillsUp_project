@@ -81,7 +81,7 @@ export function calculateProgress(program, results) {
       _id: topic._id,
       name: topic.name,
       text: topic.text,
-      pdfUrl: topic.pdfUrl,
+      pdfName: topic.pdfName,
       score: topicScore,
       status,
       skills,

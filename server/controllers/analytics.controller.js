@@ -68,7 +68,29 @@ export async function getAnalytics(req, res) {
   });
 }
 
-// TODO: Average, mastery and a score for each skill, for one student in this program.
+// Average, mastery and a score for each skill, for one student in this program.
 export async function getStudentReport(req, res) {
-  res.status(501).json({ message: 'TODO (Dev C): getStudentReport' });
+  const program = req.program;
+  const student = await User.findOne({
+    _id: req.params.studentId,
+    programs: program._id,
+    role: ROLES.STUDENT,
+  });
+
+  if (!student) {
+    return res.status(404).json({ message: 'Student not found in this program' });
+  }
+
+  const results = await Result.find({ program: program._id, student: student._id });
+
+  const progress = calculateProgress(program, results);
+
+  const avg = studentAverage(results);
+
+  const { achievedSkills, totalSkills } = progress;
+  const mastery = totalSkills > 0 ? Math.round((achievedSkills / totalSkills) * 100) : 0;
+
+  const skills = progress.topics.flatMap((topic) => topic.skills);
+
+  res.json({ _id: student._id, name: student.name, average: avg, mastery, skills });
 }
