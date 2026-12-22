@@ -39,7 +39,8 @@ export async function googleLogin(req, res) {
 }
 
 // POST /api/auth/google/register   body: { credential, role, joinCode? }
-// Student: check the join code first, and only then create the user.
+// The join code is optional: a student can join a program later from the dashboard.
+// If one is sent, it is checked before the user is created.
 // Returns { token, user }. Already registered -> 409. Wrong join code -> 404.
 export async function googleRegister(req, res) {
   const { credential, role, joinCode } = req.body || {};
@@ -57,10 +58,8 @@ export async function googleRegister(req, res) {
   }
 
   let program = null;
-  if (role === ROLES.STUDENT) {
-    const code = typeof joinCode === 'string' ? joinCode.trim().toUpperCase() : '';
-    if (!code) throw httpError(400, 'Please enter a join code');
-
+  const code = typeof joinCode === 'string' ? joinCode.trim().toUpperCase() : '';
+  if (role === ROLES.STUDENT && code) {
     program = await Program.findOne({ joinCode: code, published: true });
     if (!program) throw httpError(404, 'Wrong join code');
   }
