@@ -8,7 +8,7 @@ import { useQuery, useMutation } from '@tanstack/react-query';
 
 import { startQuiz, submitQuiz } from '../../api/quizzes.api.js';
 
-import { PATHS } from '../../constants.js';
+import { PATHS, QUIZ_TYPES } from '../../constants.js';
 
 import Question from './Question.jsx';
 import styles from './QuizPage.module.css';
@@ -17,15 +17,34 @@ export default function QuizPage() {
   const [attempt, setAttempt] = useState(0);
   const { programId } = useParams();
   const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
 
+  // general = one topic (?topic=<topicId>), focused = one skill (?skill=<skillId>)
+  const topicId = searchParams.get('topic');
   const skillId = searchParams.get('skill');
-  const type = skillId ? 'focused' : 'general';
+
+  // Exactly one of them must be in the address: never fall back to a whole-course quiz
+  if (Boolean(topicId) === Boolean(skillId)) {
+    return (
+      <main className="page">
+        <p role="alert">
+          {topicId
+            ? 'Choose either a topic or a skill to practice, not both.'
+            : 'Choose a topic or a skill to practice.'}
+        </p>
+        <button onClick={() => navigate(PATHS.student)}>Back to Dashboard</button>
+      </main>
+    );
+  }
+
+  const type = topicId ? QUIZ_TYPES.GENERAL : QUIZ_TYPES.FOCUSED;
 
   return (
     <QuizSession
-      key={`${programId}:${type}:${skillId || ''}:${attempt}`}
+      key={`${programId}:${type}:${topicId || skillId}:${attempt}`}
       programId={programId}
       type={type}
+      topicId={topicId}
       skillId={skillId}
       attempt={attempt}
       onPracticeAgain={() => setAttempt((prev) => prev + 1)}
@@ -33,7 +52,7 @@ export default function QuizPage() {
   );
 }
 
-function QuizSession({ programId, type, skillId, attempt, onPracticeAgain }) {
+function QuizSession({ programId, type, topicId, skillId, attempt, onPracticeAgain }) {
   const navigate = useNavigate();
 
   // States
@@ -45,12 +64,13 @@ function QuizSession({ programId, type, skillId, attempt, onPracticeAgain }) {
 
   // Load quiz questions
   const { data, isPending, isError, error, refetch } = useQuery({
-    queryKey: ['quiz', programId, type, skillId, attempt],
+    queryKey: ['quiz', programId, type, topicId, skillId, attempt],
 
     queryFn: () =>
       startQuiz({
         programId,
         type,
+        topicId: topicId || undefined,
         skillId: skillId || undefined,
       }),
 
@@ -171,6 +191,8 @@ function QuizSession({ programId, type, skillId, attempt, onPracticeAgain }) {
     submitMutation.mutate({
       programId,
       type,
+      topicId: topicId || undefined,
+      skillId: skillId || undefined,
       answers: formattedAnswers,
     });
   }
@@ -182,7 +204,7 @@ function QuizSession({ programId, type, skillId, attempt, onPracticeAgain }) {
           Back to Dashboard
         </button>
 
-        <h1>{type === 'focused' ? 'Focused Practice' : 'General Quiz'}</h1>
+        <h1>{type === QUIZ_TYPES.FOCUSED ? 'Focused Practice' : 'General Quiz'}</h1>
 
         <p>
           Question {currentIndex + 1} of {questions.length}
