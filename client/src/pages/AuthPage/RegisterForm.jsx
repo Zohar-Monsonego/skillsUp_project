@@ -2,10 +2,15 @@
 
 import { useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
+import { GraduationCap, Presentation, KeyRound, ArrowRight, ArrowLeft } from 'lucide-react';
 import { googleRegister } from '../../api/auth.api.js';
 import { ROLES } from '../../constants.js';
-import Button from '../../components/Button.jsx';
 import styles from './RegisterForm.module.css';
+
+const ROLE_OPTIONS = [
+  [ROLES.STUDENT, 'Student', 'Practice skills', GraduationCap],
+  [ROLES.TEACHER, 'Teacher', 'Build programs', Presentation],
+];
 
 // Shown only to a Google user who is not registered yet.
 // pending: { credential, name, email }. The join code field is for a student only.
@@ -26,17 +31,21 @@ export default function RegisterForm({ pending, onRegistered, onCancel }) {
   }
 
   return (
-    <form className={`stack ${styles.root}`} onSubmit={handleSubmit}>
-      <h1>Hi {pending.name}</h1>
-      <p className="muted">{pending.email}</p>
+    <form className={styles.root} onSubmit={handleSubmit}>
+      <div className={styles.account}>
+        <span className={styles.avatar} aria-hidden="true">
+          {pending.name?.[0]?.toUpperCase()}
+        </span>
+        <span className={styles.accountText}>
+          <strong>Hi {pending.name}</strong>
+          <span className="muted">{pending.email}</span>
+        </span>
+      </div>
 
       <fieldset className={styles.roles}>
-        <legend>I am a</legend>
-        <div className="row">
-          {[
-            [ROLES.STUDENT, 'Student'],
-            [ROLES.TEACHER, 'Teacher'],
-          ].map(([value, label]) => (
+        <legend className={styles.label}>I am a</legend>
+        <div className={styles.roleGrid}>
+          {ROLE_OPTIONS.map(([value, label, text, Icon]) => (
             <label key={value} className={`${styles.role} ${role === value ? styles.selected : ''}`}>
               <input
                 type="radio"
@@ -45,7 +54,13 @@ export default function RegisterForm({ pending, onRegistered, onCancel }) {
                 checked={role === value}
                 onChange={() => setRole(value)}
               />
-              {label}
+              <span className={styles.roleIcon}>
+                <Icon size={18} aria-hidden="true" />
+              </span>
+              <span>
+                <strong>{label}</strong>
+                <span className={styles.roleText}>{text}</span>
+              </span>
             </label>
           ))}
         </div>
@@ -53,30 +68,42 @@ export default function RegisterForm({ pending, onRegistered, onCancel }) {
 
       {isStudent && (
         <div className="field">
-          <label htmlFor="joinCode">Join code</label>
-          <input
-            id="joinCode"
-            className="join-code"
-            value={joinCode}
-            onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
-            placeholder="ABC123"
-            autoComplete="off"
-            required
-          />
-          <span className="hint">You get the code from your teacher.</span>
+          <label htmlFor="joinCode" className={styles.label}>
+            Join code
+          </label>
+          <div className={styles.inputIcon}>
+            <KeyRound size={16} aria-hidden="true" />
+            <input
+              id="joinCode"
+              className="join-code"
+              value={joinCode}
+              onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
+              placeholder="The code you got from your teacher"
+              autoComplete="off"
+              required
+            />
+          </div>
         </div>
       )}
 
       {mutation.error && <p className="message message-error">{mutation.error.message}</p>}
 
-      <div className="row">
-        <Button type="submit" disabled={mutation.isPending}>
-          {mutation.isPending ? 'Signing up...' : 'Finish sign up'}
-        </Button>
-        <Button variant="secondary" onClick={onCancel} disabled={mutation.isPending}>
-          Back
-        </Button>
-      </div>
+      <button type="submit" className={styles.submit} disabled={mutation.isPending}>
+        {mutation.isPending
+          ? 'Signing up...'
+          : `Create ${isStudent ? 'student' : 'teacher'} account`}
+        {!mutation.isPending && <ArrowRight size={18} aria-hidden="true" />}
+      </button>
+
+      <button
+        type="button"
+        className={styles.back}
+        onClick={onCancel}
+        disabled={mutation.isPending}
+      >
+        <ArrowLeft size={16} aria-hidden="true" />
+        Use another Google account
+      </button>
     </form>
   );
 }
