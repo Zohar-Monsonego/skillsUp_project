@@ -1,35 +1,60 @@
 # skillsUp
 
-פלטפורמת תרגול: מורה בונה תוכנית עם נושאים, מיומנויות ושאלות, ותלמידים מתרגלים ורואים מה עוד צריך לחזק.
+A practice platform for courses. A teacher builds a program of topics, skills and questions. Students join with a code, take quizzes, and see which skills they still need to work on. Both sides have an AI assistant.
 
-React, Vite, Express, MongoDB
+**Stack:** React 19, Vite, React Router, TanStack Query, Recharts · Node.js, Express 5, MongoDB (Mongoose) · Google sign-in · OpenAI
 
-## התקנה ראשונה
+## Features
 
-צריך Node.js בגרסה 20.19 ומעלה, ו-MongoDB מותקן במחשב או חשבון ב-MongoDB Atlas.
+- **Google sign-in** with two roles: teacher and student.
+- **Program builder:** the teacher creates a program, adds topics and skills, uploads a PDF per topic and imports questions from a JSON file.
+- **Join code:** a student joins a published program with its code.
+- **Quizzes:** the student takes a quiz, gets a score and reviews their mistakes.
+- **Progress:** progress per skill, with a recommendation for the weakest skill.
+- **Teacher dashboard:** class overview, a chart per topic, a list of students and a report for each student.
+- **AI assistant:** chat for teachers and students, limited to 50 messages per user per day.
+
+## Requirements
+
+- Node.js 20.19 or later
+- MongoDB, installed locally or on MongoDB Atlas
+- A Google OAuth Client ID (from Google Cloud Console)
+- An OpenAI API key (optional: needed only for the AI assistant)
+
+## Setup
 
 ```bash
 git clone <repository-url>
-cd <repository-folder>
+cd skillsUp_project
 
 cd server
 npm install
-cp .env.example .env
-
 cd ../client
 npm install
 ```
 
-פתחו את `server/.env` ומלאו:
+Create `server/.env`:
 
-- `MONGODB_URI`: הכתובת של מסד הנתונים. ברירת המחדל מתאימה ל-MongoDB שמותקן במחשב.
-- `JWT_SECRET`: מחרוזת ארוכה ואקראית.
+```env
+MONGODB_URI=mongodb://127.0.0.1:27017/skillsup
+JWT_SECRET=<long-random-string>
+GOOGLE_CLIENT_ID=<your-google-client-id>
+OPENAI_API_KEY=<your-openai-key>   # optional
+OPENAI_MODEL=gpt-4o-mini           # optional, this is the default
+PORT=4000                          # optional, this is the default
+```
 
-הקובץ `.env` לא עולה ל-Git. שולחים את הערכים זו לזו בפרטי.
+Create `client/.env`:
 
-## הרצה
+```env
+VITE_GOOGLE_CLIENT_ID=<your-google-client-id>
+```
 
-פותחים שני טרמינלים:
+The server will not start without `MONGODB_URI`, `JWT_SECRET` and `GOOGLE_CLIENT_ID`. `.env` files are not committed to Git: share their values privately.
+
+## Running
+
+Open two terminals:
 
 ```bash
 # terminal 1
@@ -43,181 +68,226 @@ cd client
 npm run dev
 ```
 
-האתר נמצא ב-http://localhost:5173. כדי לבדוק שהשרת עובד, פותחים את http://localhost:4000/api/health.
+- App: http://localhost:5173
+- Server health check: http://localhost:4000/api/health
 
-נתונים לדוגמה, אחרי ש-ד כותבת את הסקריפט: `npm run seed` מתוך `server`.
+Vite forwards `/api` and `/uploads` to the server, so the client needs no server URL.
 
-## העמודים
+### Scripts
 
-| כתובת | עמוד | מפתחת |
+| Folder | Command | What it does |
 | --- | --- | --- |
-| `/` | התחברות והרשמה | א |
-| `/teacher` | בית המורה | א |
-| `/teacher/programs/new` | יצירת תוכנית | ב |
-| `/teacher/programs/:id/edit` | עריכת תוכנית | ב |
-| `/student` | בית התלמיד | ג |
-| `/student/quiz/:programId` | מבחן ותוצאות | ד |
-
-## איך מתחילים לעבוד
-
-קודם קוראות את [CONVENTIONS.md](CONVENTIONS.md): הצבעים, העיצוב, השמות ומה כל נתיב מחזיר.
-
-בראש כל קובץ קוד כתוב מי אחראית עליו, למשל `Owner: Dev A (א)`. כדי למצוא את המשימות מחפשים `TODO` בעורך הקוד.
-
-נתיב שעוד לא נכתב מחזיר סטטוס 501 עם שם הפונקציה ושם המפתחת. כל הנתיבים המוגנים יחזירו 501 עד ש-א כותבת את `requireAuth`.
-
-## עבודה עם Git
-
-```bash
-# first time: your own branch
-git switch -c dev-a
-
-# every morning
-git switch main
-git pull
-git switch dev-a
-git merge main
-
-# every day, until 20:00
-git add .
-git commit -m "Add login form"
-git push -u origin dev-a
-```
-
-- במקום `dev-a` כל אחת כותבת את האות שלה: `dev-a`, `dev-b`, `dev-c`, `dev-d`.
-- לא עושות פוש ישיר ל-`main`. ממזגות ב-Pull Request, אחרי שחברה אחת ראתה את הקוד והוא רץ.
-- צריך לשנות קובץ של מפתחת אחרת? מבקשים ממנה.
-
-
-## מבנה הפרויקט (Project Structure)
-
-```text
-├── client/
-│   ├── package.json              # [א]
-│   └── src/
-│       ├── main.jsx              # [א]
-│       ├── App.jsx               # [א]
-│       ├── api/
-│       │   ├── client.js         # [א]
-│       │   ├── auth.api.js       # [א]
-│       │   ├── analytics.api.js  # [א]
-│       │   ├── programs.api.js   # [ב]
-│       │   ├── student.api.js    # [ג]
-│       │   └── quizzes.api.js    # [ד]
-│       ├── context/
-│       │   └── AuthContext.jsx   # [א]
-│       ├── components/
-│       │   ├── RequireRole.jsx   # [א]
-│       │   ├── Button.jsx        # [ג]
-│       │   ├── Card.jsx          # [ג]
-│       │   ├── Sidebar.jsx       # [ג]
-│       │   ├── Modal.jsx         # [ג]
-│       │   ├── ProgressBar.jsx   # [ג]
-│       │   ├── ProgressRing.jsx  # [ג]
-│       │   └── EmptyState.jsx    # [ג]
-│       ├── styles/
-│       │   ├── tokens.css        # [ג]
-│       │   └── global.css        # [ג]
-│       └── pages/
-│           ├── AuthPage/
-│           │   ├── AuthPage.jsx      # [א]
-│           │   ├── LoginForm.jsx     # [א]
-│           │   └── RegisterForm.jsx  # [א]
-│           ├── AdminDashboard/
-│           │   ├── AdminDashboard.jsx # [א]
-│           │   ├── Overview.jsx       # [א]
-│           │   ├── Students.jsx       # [א]
-│           │   ├── StudentReport.jsx  # [א]
-│           │   └── Programs.jsx       # [א]
-│           ├── ProgramBuilder/
-│           │   ├── ProgramBuilder.jsx # [ב]
-│           │   ├── StepDetails.jsx    # [ב]
-│           │   ├── StepTopics.jsx     # [ב]
-│           │   ├── StepContent.jsx    # [ב]
-│           │   └── ProgramSummary.jsx # [ב]
-│           ├── StudentDashboard/
-│           │   ├── StudentDashboard.jsx # [ג]
-│           │   ├── SummaryCards.jsx     # [ג]
-│           │   ├── CourseCard.jsx       # [ג]
-│           │   ├── JoinCourse.jsx       # [ג]
-│           │   ├── MaterialsModal.jsx   # [ג]
-│           │   └── SkillProgress.jsx    # [ג]
-│           └── QuizPage/
-│               ├── QuizPage.jsx      # [ד]
-│               ├── Question.jsx      # [ד]
-│               ├── Results.jsx       # [ד]
-│               └── MistakeReview.jsx # [ד]
-│
-└── server/
-    ├── package.json              # [א]
-    ├── server.js                 # [א]
-    ├── app.js                    # [א]
-    ├── .env.example              # [א]
-    ├── config/
-    │   └── db.js                 # [א]
-    ├── models/
-    │   ├── User.js               # [א]
-    │   ├── Program.js            # [ב]
-    │   ├── Question.js           # [ב]
-    │   └── Result.js             # [ד]
-    ├── middleware/
-    │   ├── auth.js               # [א]
-    │   ├── errorHandler.js       # [א]
-    │   ├── programOwner.js       # [ב]
-    │   └── upload.js             # [ב]
-    ├── routes/
-    │   ├── auth.routes.js        # [א]
-    │   ├── programs.routes.js    # [ב]
-    │   ├── student.routes.js     # [ג]
-    │   ├── analytics.routes.js   # [ג]
-    │   └── quizzes.routes.js     # [ד]
-    ├── controllers/
-    │   ├── auth.controller.js      # [א]
-    │   ├── programs.controller.js  # [ב]
-    │   ├── student.controller.js   # [ג]
-    │   ├── analytics.controller.js # [ג]
-    │   └── quizzes.controller.js   # [ד]
-    ├── services/
-    │   ├── questionImport.js     # [ב]
-    │   └── progress.js           # [ג]
-    ├── seed/
-    │   ├── seed.js               # [ד]
-    │   ├── valid-questions.json   # [ד]
-    │   └── invalid-questions.json # [ד]
-    └── uploads/
-
-
-//חשוב (שילת יום א)
+| `server` | `npm run dev` | Start the server and restart it on changes |
+| `server` | `npm start` | Start the server |
+| `server` | `npm run seed` | Fill the database with demo data (see below) |
+| `server` | `npm run seed:dev` | Add one published program with join code `TEST01` (sign up as a teacher first) |
+| `client` | `npm run dev` | Start the Vite dev server |
+| `client` | `npm run build` | Build for production into `client/dist` |
+| `client` | `npm run preview` | Serve the production build |
 
 ## Demo Data
-
-To generate demo data, run:
 
 ```bash
 cd server
 npm run seed
 ```
 
-**Warning:** Run only against a dedicated test database. The seed script deletes existing users, programs, questions and results.
+> **Warning:** use a test database only. The script deletes all users, programs, questions and results.
 
-### Demo Accounts
+It creates:
 
-| Role | Email |
-|---|---|
-| Teacher | teacher@skillsup.com |
-| Student | shilat@skillsup.com |
-| Student | zoar@skillsup.com |
-| Student | hodaya@skillsup.com |
-| Student | tair@skillsup.com |
-| Student | shira@skillsup.com |
+- A teacher (`teacher@skillsup.com`) and five students (`shilat`, `zoar`, `hodaya`, `tair`, `shira` `@skillsup.com`) with quiz results.
+- A published program, **Cyber Training**, with join code `CYB-7K42`.
 
-**Demo password:** `Demo1234!`
+The demo accounts have no real Google account, so you cannot sign in as them. They fill the teacher's dashboard with data. To try the student side, sign in with your own Google account and join with `CYB-7K42`.
 
-**Program:** Cyber Training
+Sample files for question import:
 
-**Join code:** `CYB-7K42`
+- `server/seed/valid-questions.json`: valid questions.
+- `server/seed/invalid-questions.json`: questions that fail validation.
 
-### Question Import Fixtures
+## Pages
 
-- `server/seed/valid-questions.json` – valid questions.
-- `server/seed/invalid-questions.json` – validation error scenarios.
+| Path | Page | Role |
+| --- | --- | --- |
+| `/` | Sign in and register | Everyone |
+| `/teacher` | Teacher dashboard | Teacher |
+| `/teacher/programs/new` | Create a program | Teacher |
+| `/teacher/programs/:id/edit` | Edit a program | Teacher |
+| `/student` | Student dashboard | Student |
+| `/student/quiz/:programId` | Quiz and results | Student |
+
+## API
+
+All routes start with `/api`. Every route except `auth/google*` and `health` needs a JWT in the `Authorization: Bearer <token>` header.
+
+| Method | Route | Who | Description |
+| --- | --- | --- | --- |
+| GET | `/health` | Everyone | Server health check |
+| POST | `/auth/google` | Everyone | Sign in with a Google credential |
+| POST | `/auth/google/register` | Everyone | Register a new user with a role (and a join code for students) |
+| GET | `/auth/me` | Signed in | The current user |
+| GET | `/programs` | Teacher | The teacher's programs |
+| POST | `/programs` | Teacher | Create a program |
+| GET | `/programs/:id` | Owner | Get a program |
+| PUT | `/programs/:id` | Owner | Update a program |
+| POST | `/programs/:id/topics/:topicId/pdf` | Owner | Upload a PDF to a topic |
+| POST | `/programs/:id/topics/:topicId/questions` | Owner | Import questions from JSON |
+| GET | `/programs/:id/analytics` | Owner | Class analytics |
+| GET | `/programs/:id/students/:studentId` | Owner | Report for one student |
+| POST | `/student/join` | Student | Join a program with a code |
+| GET | `/student/dashboard` | Student | Courses and progress |
+| POST | `/quizzes/start` | Student | Start a quiz |
+| POST | `/quizzes/submit` | Student | Submit answers and get results |
+| GET | `/chat/:programId` | Signed in | Get the AI conversation |
+| POST | `/chat/:programId` | Signed in | Send a message to the AI assistant |
+| DELETE | `/chat/:programId` | Signed in | Clear the conversation |
+
+"Owner" means the teacher who owns the program.
+
+## Project Structure
+
+Each file has its CSS module next to it (`Name.module.css`); those files are not listed below.
+
+```text
+skillsUp_project/
+├── CONVENTIONS.md            # shared colors, design, naming and API contract
+├── docs/
+│   └── WORKFLOW.md           # team rules and Definition of Done
+│
+├── client/                   # React + Vite
+│   ├── index.html
+│   ├── vite.config.js        # dev server and /api proxy
+│   ├── public/
+│   │   └── favicon.svg
+│   └── src/
+│       ├── main.jsx          # entry: Google, React Query and router providers
+│       ├── App.jsx           # routes
+│       ├── constants.js      # paths and roles
+│       ├── api/              # one file per server area
+│       │   ├── client.js     # fetch wrapper that adds the token
+│       │   ├── auth.api.js
+│       │   ├── programs.api.js
+│       │   ├── analytics.api.js
+│       │   ├── student.api.js
+│       │   ├── quizzes.api.js
+│       │   └── chat.api.js
+│       ├── context/
+│       │   └── AuthContext.jsx   # current user and token
+│       ├── components/           # shared UI
+│       │   ├── RequireRole.jsx   # route guard by role
+│       │   ├── Button.jsx
+│       │   ├── Card.jsx
+│       │   ├── ChatPanel.jsx
+│       │   ├── EmptyState.jsx
+│       │   ├── Modal.jsx
+│       │   ├── ProgressBar.jsx
+│       │   ├── ProgressRing.jsx
+│       │   └── Sidebar.jsx
+│       ├── styles/
+│       │   ├── tokens.css        # colors, spacing, fonts
+│       │   └── global.css
+│       └── pages/
+│           ├── AuthPage/
+│           │   ├── AuthPage.jsx
+│           │   ├── LoginForm.jsx
+│           │   └── RegisterForm.jsx
+│           ├── AdminDashboard/       # teacher home
+│           │   ├── AdminDashboard.jsx
+│           │   ├── useAnalytics.js
+│           │   ├── Overview.jsx
+│           │   ├── OverviewCards.jsx
+│           │   ├── TopicChart.jsx
+│           │   ├── ProgramSelect.jsx
+│           │   ├── Programs.jsx
+│           │   ├── Students.jsx
+│           │   ├── StudentReport.jsx
+│           │   ├── CopyButton.jsx
+│           │   └── Assistant.jsx
+│           ├── ProgramBuilder/       # create and edit a program
+│           │   ├── ProgramBuilder.jsx
+│           │   ├── StepDetails.jsx
+│           │   ├── StepTopics.jsx
+│           │   ├── StepContent.jsx
+│           │   └── ProgramSummary.jsx
+│           ├── StudentDashboard/     # student home
+│           │   ├── StudentDashboard.jsx
+│           │   ├── SummaryCards.jsx
+│           │   ├── CourseCard.jsx
+│           │   ├── JoinCourse.jsx
+│           │   ├── MaterialsModal.jsx
+│           │   ├── SkillProgress.jsx
+│           │   └── StudentAssistant.jsx
+│           └── QuizPage/
+│               ├── QuizPage.jsx
+│               ├── Question.jsx
+│               ├── Results.jsx
+│               └── MistakeReview.jsx
+│
+└── server/                   # Express + MongoDB
+    ├── server.js             # entry: checks env, connects to DB, starts listening
+    ├── app.js                # Express app and routes
+    ├── constants.js
+    ├── config/
+    │   └── db.js             # MongoDB connection
+    ├── models/
+    │   ├── User.js
+    │   ├── Program.js        # program, topics and skills
+    │   ├── Question.js
+    │   ├── Result.js         # quiz results
+    │   ├── Conversation.js   # AI chat history
+    │   └── ChatUsage.js      # daily AI message count
+    ├── middleware/
+    │   ├── auth.js           # JWT check and role check
+    │   ├── programOwner.js   # allows only the program's teacher
+    │   ├── upload.js         # PDF and JSON uploads (multer)
+    │   └── errorHandler.js
+    ├── routes/               # URL → controller
+    │   ├── auth.routes.js
+    │   ├── programs.routes.js
+    │   ├── analytics.routes.js
+    │   ├── student.routes.js
+    │   ├── quizzes.routes.js
+    │   └── chat.routes.js
+    ├── controllers/          # request handlers
+    │   ├── auth.controller.js
+    │   ├── programs.controller.js
+    │   ├── analytics.controller.js
+    │   ├── student.controller.js
+    │   ├── quizzes.controller.js
+    │   └── chat.controller.js
+    ├── services/
+    │   ├── googleAuth.js     # verifies Google ID tokens
+    │   ├── questionImport.js # validates imported questions
+    │   ├── progress.js       # skill progress and recommendations
+    │   ├── ai.js             # OpenAI client
+    │   ├── chatPrompts.js    # system prompts for the assistant
+    │   └── chatLimit.js      # 50 messages per day
+    ├── seed/
+    │   ├── seed.js           # demo data
+    │   ├── devProgram.js     # one dev program (TEST01)
+    │   ├── valid-questions.json
+    │   └── invalid-questions.json
+    └── uploads/              # uploaded PDFs (not in Git)
+```
+
+## Team Workflow
+
+Read [CONVENTIONS.md](CONVENTIONS.md) and [docs/WORKFLOW.md](docs/WORKFLOW.md) before you start.
+
+- Each developer works on her own branch. Never push directly to `main`.
+- Every morning, merge the latest `main` into your branch.
+- Push your branch every day by 20:00.
+- Merge into `main` only through a Pull Request, after a teammate has reviewed and run the code.
+- Need to change a file another developer owns? Ask her first. The owner is written at the top of each file.
+
+```bash
+git switch main
+git pull
+git switch <your-branch>
+git merge main
+
+git add .
+git commit -m "Add login form"
+git push -u origin <your-branch>
+```

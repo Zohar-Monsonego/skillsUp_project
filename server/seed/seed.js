@@ -240,7 +240,6 @@ students.forEach(student => {
   console.log('Student:', student.email);
 });
 
-console.log('Demo password:', PASSWORD);
 console.log('Join code:', program.joinCode);
 console.log('Results created:', results.length);
 
