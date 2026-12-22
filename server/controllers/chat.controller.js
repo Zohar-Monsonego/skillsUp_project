@@ -8,6 +8,7 @@ import { ROLES } from '../constants.js';
 import { chat } from '../services/ai.js';
 import { buildSystemPrompt } from '../services/chatPrompts.js';
 import { calculateProgress } from '../services/progress.js';
+import { getRemaining, refundMessage, countMessage } from '../services/chatLimit.js';
 
 const MAX_MESSAGE_LENGTH = 2000;
 // How many earlier messages the AI sees, and how many are kept in the database
@@ -47,10 +48,14 @@ function toClient(message) {
 }
 
 // GET /api/chat/:programId
+// remaining: how many messages the user can still send today, in all programs
 export async function getConversation(req, res) {
   const program = await loadProgram(req);
-  const conversation = await Conversation.findOne({ user: req.user.id, program: program._id });
-  res.json({ messages: (conversation?.messages ?? []).map(toClient) });
+  const [conversation, remaining] = await Promise.all([
+    Conversation.findOne({ user: req.user.id, program: program._id }),
+    getRemaining(req.user.id),
+  ]);
+  res.json({ messages: (conversation?.messages ?? []).map(toClient), remaining });
 }
 
 // POST /api/chat/:programId   body: { message }
@@ -72,10 +77,18 @@ export async function sendMessage(req, res) {
 
   const progress = await loadStudentProgress(req, program);
 
-  const reply = await chat({
-    system: buildSystemPrompt(req.user.role, program, progress),
-    messages: [...history, { role: 'user', content }],
-  });
+  // Counted before calling OpenAI, and given back if the call fails
+  const remaining = await countMessage(req.user.id);
+  let reply;
+  try {
+    reply = await chat({
+      system: buildSystemPrompt(req.user.role, program, progress),
+      messages: [...history, { role: 'user', content }],
+    });
+  } catch (err) {
+    await refundMessage(req.user.id);
+    throw err;
+  }
 
   conversation.messages.push({ role: 'user', content }, { role: 'assistant', content: reply || '...' });
   if (conversation.messages.length > HISTORY_STORED) {
@@ -83,7 +96,7 @@ export async function sendMessage(req, res) {
   }
   await conversation.save();
 
-  res.json({ reply: toClient(conversation.messages.at(-1)) });
+  res.json({ reply: toClient(conversation.messages.at(-1)), remaining });
 }
 
 // DELETE /api/chat/:programId   starts a new chat
