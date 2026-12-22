@@ -70,7 +70,7 @@ export default function StudentDashboard() {
           <JoinCourse />
         </div>
 
-        {data && <SummaryCards summary={data.summary} />}
+        {data && <SummaryCards summary={data.summary} recommended={data.recommended} />}
         <h2>My courses</h2>
         <div className="grid">
           {isPending && <p className="muted">Loading...</p>}

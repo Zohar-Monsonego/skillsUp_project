@@ -90,10 +90,12 @@ export function calculateProgress(program, results) {
 
   const allSkills = topics.flatMap((topic) => topic.skills);
 
-  //finding the most low scored skill to be recommended to practice later
-  const candidates = allSkills.filter((skill) => {
-    return skill.score !== null && skill.status !== SKILL_STATUS.ACHIEVED;
-  });
+  //finding the most low scored skill to be recommended to practice later and finding which topic it connected
+  const candidates = topics.flatMap((topic) =>
+    topic.skills
+      .filter((skill) => skill.score !== null && skill.status !== SKILL_STATUS.ACHIEVED)
+      .map((skill) => ({ ...skill, topicName: topic.name })),
+  );
 
   const recommendedSkill =
     candidates.length === 0

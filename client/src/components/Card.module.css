@@ -8,6 +8,7 @@
 }
 
 .highlight {
-  background: var(--color-highlight);
   border-color: var(--color-border-active);
+  background: linear-gradient(160deg, var(--color-active), var(--color-card));
+  box-shadow: 0 0 24px var(--color-border-active);
 }
