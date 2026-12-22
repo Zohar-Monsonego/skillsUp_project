@@ -13,6 +13,8 @@ import styles from './ChatPanel.module.css';
 
 // Same limit as the server
 const MAX_MESSAGE_LENGTH = 2000;
+// From this number of messages left today, the panel shows how many are left
+const LOW_REMAINING = 10;
 
 const TEXTS = {
   [ROLES.STUDENT]: {
@@ -54,15 +56,23 @@ export default function ChatPanel({ programId }) {
     onSuccess: (data, { programId: id }) =>
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.chat(id) }),
     // Gives the text back, so nothing the user wrote is lost
-    onError: (error, { message }) => setDraft((current) => current || message),
+    onError: (error, { programId: id, message }) => {
+      setDraft((current) => current || message);
+      // The daily limit: load the count again, so the panel shows that it is reached
+      if (error.status === 429) queryClient.invalidateQueries({ queryKey: QUERY_KEYS.chat(id) });
+    },
   });
 
   const clearMutation = useMutation({
     mutationFn: () => clearChat(programId),
-    onSuccess: () => queryClient.setQueryData(QUERY_KEYS.chat(programId), { messages: [] }),
+    onSuccess: () =>
+      queryClient.setQueryData(QUERY_KEYS.chat(programId), (old) => ({ ...old, messages: [] })),
   });
 
   const messages = chatQuery.data?.messages ?? [];
+  // Messages left today, in all programs together
+  const remaining = chatQuery.data?.remaining;
+  const limitReached = remaining !== undefined && remaining <= 0;
   const pendingText = sendMutation.isPending ? sendMutation.variables.message : null;
 
   // Keep the newest message in view
@@ -79,7 +89,7 @@ export default function ChatPanel({ programId }) {
 
   function send(text) {
     const message = text.trim();
-    if (!message || sendMutation.isPending) return;
+    if (!message || sendMutation.isPending || limitReached) return;
     setDraft('');
     sendMutation.mutate({ programId, message });
   }
@@ -92,7 +102,8 @@ export default function ChatPanel({ programId }) {
     }
   }
 
-  const error = sendMutation.error ?? clearMutation.error;
+  // The limit has its own notice, so its error is not shown twice
+  const error = limitReached ? clearMutation.error : (sendMutation.error ?? clearMutation.error);
 
   return (
     <section className={styles.panel} aria-label={texts.title}>
@@ -117,6 +128,16 @@ export default function ChatPanel({ programId }) {
       </div>
 
       {error && <p className={`message message-error ${styles.error}`}>{error.message}</p>}
+      {limitReached && (
+        <p className={`message message-warning ${styles.error}`}>
+          You reached today's message limit. You can continue tomorrow.
+        </p>
+      )}
+      {!limitReached && remaining <= LOW_REMAINING && (
+        <p className={`hint ${styles.remaining}`}>
+          {remaining === 1 ? '1 message' : `${remaining} messages`} left today
+        </p>
+      )}
 
       <form
         className={styles.composer}
@@ -134,12 +155,12 @@ export default function ChatPanel({ programId }) {
           aria-label="Message"
           onChange={(event) => setDraft(event.target.value)}
           onKeyDown={handleKeyDown}
-          disabled={chatQuery.isError}
+          disabled={chatQuery.isError || limitReached}
         />
         <Button
           type="submit"
           aria-label="Send"
-          disabled={!draft.trim() || sendMutation.isPending || chatQuery.isError}
+          disabled={!draft.trim() || sendMutation.isPending || chatQuery.isError || limitReached}
         >
           <Send size={20} aria-hidden="true" />
         </Button>
