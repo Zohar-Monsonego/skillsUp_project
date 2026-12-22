@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
-import { GraduationCap, Presentation, KeyRound, ArrowRight, ArrowLeft } from 'lucide-react';
+import { GraduationCap, Presentation, ArrowRight, ArrowLeft } from 'lucide-react';
 import { googleRegister } from '../../api/auth.api.js';
 import { ROLES } from '../../constants.js';
 import styles from './RegisterForm.module.css';
@@ -13,21 +13,16 @@ const ROLE_OPTIONS = [
 ];
 
 // Shown only to a Google user who is not registered yet.
-// pending: { credential, name, email }. The join code field is for a student only.
+// pending: { credential, name, email }. A student joins a program later, from the dashboard.
 export default function RegisterForm({ pending, onRegistered, onCancel }) {
   const [role, setRole] = useState(ROLES.STUDENT);
-  const [joinCode, setJoinCode] = useState('');
 
   const mutation = useMutation({ mutationFn: googleRegister, onSuccess: onRegistered });
   const isStudent = role === ROLES.STUDENT;
 
   function handleSubmit(e) {
     e.preventDefault();
-    mutation.mutate({
-      credential: pending.credential,
-      role,
-      joinCode: isStudent ? joinCode : undefined,
-    });
+    mutation.mutate({ credential: pending.credential, role });
   }
 
   return (
@@ -65,26 +60,6 @@ export default function RegisterForm({ pending, onRegistered, onCancel }) {
           ))}
         </div>
       </fieldset>
-
-      {isStudent && (
-        <div className="field">
-          <label htmlFor="joinCode" className={styles.label}>
-            Join code
-          </label>
-          <div className={styles.inputIcon}>
-            <KeyRound size={16} aria-hidden="true" />
-            <input
-              id="joinCode"
-              className="join-code"
-              value={joinCode}
-              onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
-              placeholder="The code you got from your teacher"
-              autoComplete="off"
-              required
-            />
-          </div>
-        </div>
-      )}
 
       {mutation.error && <p className="message message-error">{mutation.error.message}</p>}
 

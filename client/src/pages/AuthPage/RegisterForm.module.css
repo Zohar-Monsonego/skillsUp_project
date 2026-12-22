@@ -128,31 +128,6 @@
   color: var(--color-turquoise);
 }
 
-/* ---------- Input with an icon ---------- */
-
-.inputIcon {
-  position: relative;
-}
-
-.inputIcon svg {
-  position: absolute;
-  left: 14px;
-  top: 50%;
-  transform: translateY(-50%);
-  color: var(--color-placeholder);
-  pointer-events: none;
-}
-
-.inputIcon input {
-  width: 100%;
-  padding-left: 40px;
-}
-
-.inputIcon input::placeholder {
-  font-family: var(--font-main);
-  font-size: var(--text-sm);
-}
-
 /* ---------- Buttons ---------- */
 
 .submit {

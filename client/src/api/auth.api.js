@@ -7,8 +7,8 @@ import { request } from './client.js';
 export const googleLogin = (credential) =>
   request('/auth/google', { method: 'POST', body: { credential } });
 
-// Returns { token, user }. joinCode is for a student only.
-export const googleRegister = ({ credential, role, joinCode }) =>
-  request('/auth/google/register', { method: 'POST', body: { credential, role, joinCode } });
+// Returns { token, user }. A student joins a program later, from the dashboard.
+export const googleRegister = ({ credential, role }) =>
+  request('/auth/google/register', { method: 'POST', body: { credential, role } });
 
 export const getMe = () => request('/auth/me');
