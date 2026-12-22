@@ -15,14 +15,16 @@
 
 import { request } from './client.js';
 
-export const startQuiz = ({ programId, type, skillId }) =>
+// type: 'general' (one topic, with topicId) or 'focused' (one skill, with skillId)
+export const startQuiz = ({ programId, type, topicId, skillId }) =>
   request('/quizzes/start', {
     method: 'POST',
-    body: { programId, type, skillId }
+    body: { programId, type, topicId, skillId }
   });
 
-export const submitQuiz = ({ programId, type, answers }) =>
+// answers: [{ questionId, selected }]
+export const submitQuiz = ({ programId, type, topicId, skillId, answers }) =>
   request('/quizzes/submit', {
     method: 'POST',
-    body: { programId, type, answers }
+    body: { programId, type, topicId, skillId, answers }
   });
