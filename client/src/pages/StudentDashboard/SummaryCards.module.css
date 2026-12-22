@@ -27,3 +27,14 @@
   font-size: 32px;
   font-weight: 700;
 }
+
+.recommended {
+  display: grid;
+  gap: 8px;
+  height: 100%;
+  align-content: start;
+}
+
+.recommended button {
+  margin-top: auto;
+}

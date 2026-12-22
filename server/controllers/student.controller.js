@@ -72,8 +72,28 @@ export async function getDashboard(req, res) {
   //count the number of tests the student done
   const quizzesCount = results.length;
 
+  //--- the part of the recommended topic to practice----
+  //finding all the programs that has a recommended skill
+  const withRecommended = programs.filter((program) => program.recommended);
+
+  const lowest =
+    withRecommended.length === 0
+      ? null
+      : withRecommended.reduce((low, program) =>
+          program.recommended.score < low.recommended.score ? program : low,
+        );
+
+  const recommended = lowest && {
+    programId: lowest._id,
+    topicName: lowest.recommended.topicName,
+    skill: { _id: lowest.recommended._id, name: lowest.recommended.name },
+    score: lowest.recommended.score,
+    targetScore: lowest.targetScore,
+  };
+
   res.status(200).json({
-    programs,
     summary: { mastery, average, quizzesCount, achievedSkills: achievedAll, totalSkills: totalAll },
+    recommended,
+    programs,
   });
 }
