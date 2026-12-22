@@ -7,7 +7,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Bot, RotateCcw, Send } from 'lucide-react';
 import Button from './Button.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
-import { clearChat, getChat, sendChatMessage } from '../api/chat.api.js';
+import { clearChat, getChat, streamChatMessage } from '../api/chat.api.js';
 import { QUERY_KEYS, ROLES } from '../constants.js';
 import styles from './ChatPanel.module.css';
 
@@ -43,6 +43,11 @@ export default function ChatPanel({ programId }) {
   const queryClient = useQueryClient();
   const listRef = useRef(null);
   const [draft, setDraft] = useState('');
+  // The reply while it is being written. The ref has the same text, for the mutation callbacks.
+  const [streamText, setStreamText] = useState('');
+  const streamedRef = useRef('');
+  // Stops the reply that is being written, when the program changes or the chat closes
+  const abortRef = useRef(null);
 
   const chatQuery = useQuery({
     queryKey: QUERY_KEYS.chat(programId),
@@ -51,16 +56,32 @@ export default function ChatPanel({ programId }) {
 
   const sendMutation = useMutation({
     // programId travels with the message, in case the user switches program while waiting
-    mutationFn: ({ programId: id, message }) => sendChatMessage(id, message),
-    // Returning the promise keeps the mutation pending until the new messages are loaded
+    mutationFn: ({ programId: id, message }) => {
+      const controller = new AbortController();
+      abortRef.current = controller;
+      streamedRef.current = '';
+      setStreamText('');
+      return streamChatMessage(id, message, {
+        signal: controller.signal,
+        onText: (text) => {
+          streamedRef.current += text;
+          setStreamText(streamedRef.current);
+        },
+      });
+    },
+    // Returning the promise keeps the mutation pending until the saved messages are loaded,
+    // so the reply does not blink between the streamed text and the saved one
     onSuccess: (data, { programId: id }) =>
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.chat(id) }),
-    // Gives the text back, so nothing the user wrote is lost
     onError: (error, { programId: id, message }) => {
-      setDraft((current) => current || message);
-      // The daily limit: load the count again, so the panel shows that it is reached
-      if (error.status === 429) queryClient.invalidateQueries({ queryKey: QUERY_KEYS.chat(id) });
+      // Stopped on purpose: the user moved to another program
+      if (error.name === 'AbortError') return undefined;
+      // Nothing was written, so the message was not saved: give the text back
+      if (!streamedRef.current) setDraft((current) => current || message);
+      // A reply that stopped in the middle is saved, and the count may have changed
+      return queryClient.invalidateQueries({ queryKey: QUERY_KEYS.chat(id) });
     },
+    onSettled: () => setStreamText(''),
   });
 
   const clearMutation = useMutation({
@@ -79,12 +100,13 @@ export default function ChatPanel({ programId }) {
   useEffect(() => {
     const list = listRef.current;
     if (list) list.scrollTop = list.scrollHeight;
-  }, [messages.length, pendingText]);
+  }, [messages.length, pendingText, streamText]);
 
-  // A different program is a different chat
+  // A different program is a different chat: stop the reply that is being written
   useEffect(() => {
     sendMutation.reset();
     clearMutation.reset();
+    return () => abortRef.current?.abort();
   }, [programId]);
 
   function send(text) {
@@ -103,7 +125,8 @@ export default function ChatPanel({ programId }) {
   }
 
   // The limit has its own notice, so its error is not shown twice
-  const error = limitReached ? clearMutation.error : (sendMutation.error ?? clearMutation.error);
+  const sendError = sendMutation.error?.name === 'AbortError' ? null : sendMutation.error;
+  const error = limitReached ? clearMutation.error : (sendError ?? clearMutation.error);
 
   return (
     <section className={styles.panel} aria-label={texts.title}>
@@ -202,7 +225,11 @@ export default function ChatPanel({ programId }) {
         {pendingText && (
           <>
             <Message role="user" content={pendingText} />
-            <p className={`muted ${styles.thinking}`}>Thinking...</p>
+            {streamText ? (
+              <Message role="assistant" content={streamText} streaming />
+            ) : (
+              <p className={`muted ${styles.thinking}`}>Thinking...</p>
+            )}
           </>
         )}
       </>
@@ -210,9 +237,11 @@ export default function ChatPanel({ programId }) {
   }
 }
 
-function Message({ role, content }) {
+// streaming: the reply is still being written, so it ends with a blinking cursor
+function Message({ role, content, streaming = false }) {
+  const roleClass = role === 'user' ? styles.user : styles.assistant;
   return (
-    <div dir="auto" className={`${styles.message} ${role === 'user' ? styles.user : styles.assistant}`}>
+    <div dir="auto" className={`${styles.message} ${roleClass} ${streaming ? styles.streaming : ''}`}>
       {content}
     </div>
   );
