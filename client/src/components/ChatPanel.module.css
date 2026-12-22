@@ -59,6 +59,25 @@
   color: var(--color-text-soft);
 }
 
+.streaming::after {
+  content: '▍';
+  margin-inline-start: 2px;
+  color: var(--color-purple);
+  animation: blink 1s steps(2, start) infinite;
+}
+
+@keyframes blink {
+  to {
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .streaming::after {
+    animation: none;
+  }
+}
+
 .thinking {
   align-self: flex-start;
 }
@@ -95,6 +114,11 @@
 
 .error {
   margin: 0 var(--space-2) var(--space-1);
+}
+
+.remaining {
+  margin: 0 var(--space-2);
+  text-align: end;
 }
 
 .composer {

@@ -1,6 +1,15 @@
 /* Owner: Dev A (א) */
 
 .root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.heading {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
 /* The Google button has a fixed look; only its place is ours */
@@ -8,4 +17,26 @@
   display: flex;
   justify-content: center;
   padding: var(--space-1) 0;
+}
+
+.status {
+  text-align: center;
+}
+
+.divider {
+  height: 1px;
+  background: var(--color-border);
+}
+
+.note {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.note svg {
+  flex: none;
+  color: var(--color-purple);
 }

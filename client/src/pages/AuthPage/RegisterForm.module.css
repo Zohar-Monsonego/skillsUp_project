@@ -1,7 +1,54 @@
 /* Owner: Dev A (א) */
 
 .root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
 }
+
+.label {
+  font-size: var(--text-sm);
+  color: var(--color-text-soft);
+}
+
+/* ---------- The Google account ---------- */
+
+.account {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--gradient-primary);
+  color: var(--color-on-primary);
+  font-weight: 600;
+}
+
+.accountText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-size: var(--text-sm);
+}
+
+.accountText strong {
+  font-size: var(--text-md);
+}
+
+.accountText span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- Role cards ---------- */
 
 .roles {
   margin: 0;
@@ -12,19 +59,141 @@
   gap: var(--space-1);
 }
 
+.roleGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
 .role {
-  flex: 1;
+  position: relative;
   display: flex;
   align-items: center;
-  gap: var(--space-1);
-  padding: 12px var(--space-2);
+  gap: 12px;
+  padding: 12px;
   border: 1px solid var(--color-border-input);
   border-radius: var(--radius-md);
   background: var(--color-input);
   cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.role:hover {
+  border-color: var(--color-border-strong);
+}
+
+/* The radio stays for the keyboard and screen readers, but is not seen */
+.role input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.role:has(input:focus-visible) {
+  outline: 2px solid var(--color-purple);
+  outline-offset: 2px;
+}
+
+.role strong {
+  display: block;
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.roleText {
+  display: block;
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+.roleIcon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-sm);
+  background: var(--color-highlight);
+  color: var(--color-text-muted);
 }
 
 .selected {
   border-color: var(--color-border-active);
+  background: linear-gradient(160deg, var(--color-active), var(--color-input));
+  box-shadow: 0 0 16px rgb(123 69 230 / 30%);
+}
+
+.selected .roleIcon {
   background: var(--color-active);
+  color: var(--color-turquoise);
+}
+
+/* ---------- Input with an icon ---------- */
+
+.inputIcon {
+  position: relative;
+}
+
+.inputIcon svg {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--color-placeholder);
+  pointer-events: none;
+}
+
+.inputIcon input {
+  width: 100%;
+  padding-left: 40px;
+}
+
+.inputIcon input::placeholder {
+  font-family: var(--font-main);
+  font-size: var(--text-sm);
+}
+
+/* ---------- Buttons ---------- */
+
+.submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: var(--control-height);
+  border: 1px solid var(--color-primary-border);
+  border-radius: var(--radius-md);
+  background: var(--gradient-primary);
+  color: var(--color-on-primary);
+  box-shadow: var(--shadow-primary);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.submit:hover:not(:disabled) {
+  filter: brightness(1.15);
+}
+
+.submit:disabled {
+  opacity: 0.5;
+}
+
+.back {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: calc(-1 * var(--space-1));
+  border: none;
+  background: none;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.back:hover:not(:disabled) {
+  color: var(--color-text);
 }

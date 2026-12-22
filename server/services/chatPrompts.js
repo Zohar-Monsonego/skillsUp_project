@@ -25,7 +25,7 @@ function describeProgram(program) {
 }
 
 const SHARED = `
-- Answer in the language the user writes in (usually Hebrew).
+- Answer in English. Only if the user writes in another language, answer in that language.
 - Keep answers short and clear. Write plain text: no Markdown symbols such as ** or #. Simple lists with - are fine.
 - Base explanations on the program material below. If something is not covered there, say so before using general knowledge.
 - Never make up data about students, scores or results.`;

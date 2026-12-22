@@ -4,7 +4,7 @@ import User from '../models/User.js';
 import Program from '../models/Program.js';
 import { SKILL_STATUS } from '../constants.js';
 import Result from '../models/Result.js';
-import { calculateProgress } from '../services/progress.js';
+import { calculateProgress, studentAverage } from '../services/progress.js';
 
 export async function joinProgram(req, res) {
   //the user's id who wants to add a course
@@ -55,5 +55,45 @@ export async function getDashboard(req, res) {
     return calculateProgress(program, programResults);
   });
 
-  res.status(200).json({ programs });
+  //---- calculations of the upper part of the student dashboard---
+
+  //the number of all the achieved skills of one student in all his programs
+  const achievedAll = programs.reduce((sum, program) => sum + program.achievedSkills, 0);
+
+  //the number of all the skills of one student in all his programs
+  const totalAll = programs.reduce((sum, program) => sum + program.totalSkills, 0);
+
+  //calculating the total progress of the student to show in his dashboard
+  const mastery = totalAll ? Math.round((achievedAll / totalAll) * 100) : null;
+
+  //calculating the total average of the student of all its general tests
+  const average = studentAverage(results);
+
+  //count the number of tests the student done
+  const quizzesCount = results.length;
+
+  //--- the part of the recommended topic to practice----
+  //finding all the programs that has a recommended skill
+  const withRecommended = programs.filter((program) => program.recommended);
+
+  const lowest =
+    withRecommended.length === 0
+      ? null
+      : withRecommended.reduce((low, program) =>
+          program.recommended.score < low.recommended.score ? program : low,
+        );
+
+  const recommended = lowest && {
+    programId: lowest._id,
+    topicName: lowest.recommended.topicName,
+    skill: { _id: lowest.recommended._id, name: lowest.recommended.name },
+    score: lowest.recommended.score,
+    targetScore: lowest.targetScore,
+  };
+
+  res.status(200).json({
+    summary: { mastery, average, quizzesCount, achievedSkills: achievedAll, totalSkills: totalAll },
+    recommended,
+    programs,
+  });
 }

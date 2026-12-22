@@ -1,4 +1,3 @@
-
 .topic {
   display: flex;
   flex-direction: column;
@@ -46,24 +45,50 @@
   border-radius: var(--radius-md);
 }
 
-.chip input.chipName {
-  width: auto;
+/* The chip that is being typed in */
+.chipEditing {
+  border-color: var(--color-border-active);
+}
+
+.chipError {
+  border-color: var(--color-danger);
+}
+
+.chip input.chipInput {
   min-height: 0;
   padding: 0;
   background: transparent;
-  border: none;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  box-shadow: none;
 }
 
+/* The name of a saved skill. A click turns it into an input. */
+.chipText {
+  padding: 0;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: text;
+}
+
+/* Icon only: no border, background or outline, also on hover and focus */
 .chipRemove {
   display: inline-flex;
-  padding: 4px;
+  padding: 0;
   color: var(--color-text-muted);
   background: none;
-  border: none;
+  border: 0;
+  outline: none;
 }
 
-.topic input.newSkill {
-  width: 160px;
+.chipRemove:hover,
+.chipRemove:focus-visible {
+  color: var(--color-text);
+  background: none;
+  border: 0;
+  outline: none;
 }
 
 .addTopic {

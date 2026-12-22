@@ -7,12 +7,16 @@ import { formatScore, SKILL_STATUS, PATHS } from '../../constants.js';
 import { ArrowRight, BookOpen, Layers } from 'lucide-react';
 import { useNavigate } from 'react-router';
 import Button from '../../components/Button.jsx';
+import { useState } from 'react';
+import MaterialsModal from './MaterialsModal.jsx';
 
 export default function CourseCard({ program }) {
   const navigate = useNavigate();
   const percent = program.totalSkills
     ? Math.round((program.achievedSkills / program.totalSkills) * 100)
     : 0;
+
+  const [selectedTopic, setSelectedTopic] = useState(null);
 
   return (
     <Card className={styles.root}>
@@ -25,9 +29,9 @@ export default function CourseCard({ program }) {
         <div className={styles.skills_mastered_div}>
           <div className="row-between">
             <span className="hint">Skills mastered</span>
-            <sapn
+            <span
               className={styles.skills_mastered}
-            >{`${program.achievedSkills} of ${program.totalSkills}`}</sapn>
+            >{`${program.achievedSkills} of ${program.totalSkills}`}</span>
           </div>
 
           <ProgressBar value={percent} label={'skills mastered'} />
@@ -55,7 +59,11 @@ export default function CourseCard({ program }) {
               />
             </div>
 
-            <Button variant="icon" aria-label={`Study materials: ${topic.name}`}>
+            <Button
+              variant="icon"
+              aria-label={`Study materials: ${topic.name}`}
+              onClick={() => setSelectedTopic(topic)}
+            >
               <BookOpen size={20} />
             </Button>
             <Button
@@ -67,6 +75,12 @@ export default function CourseCard({ program }) {
             </Button>
           </div>
         ))}
+
+        <MaterialsModal
+          topic={selectedTopic}
+          programId={program._id}
+          onClose={() => setSelectedTopic(null)}
+        />
 
         <div className={styles.start}>
           <Button onClick={() => navigate(PATHS.quiz(program._id))}>

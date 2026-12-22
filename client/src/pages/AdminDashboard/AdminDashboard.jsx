@@ -10,7 +10,6 @@ import Button from '../../components/Button.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { getPrograms } from '../../api/programs.api.js';
 import { PATHS, QUERY_KEYS } from '../../constants.js';
-import { USE_DEMO_PROGRAMS, demoPrograms, demoRequest } from './demoData.js';
 import Overview from './Overview.jsx';
 import Students from './Students.jsx';
 import Programs from './Programs.jsx';
@@ -25,8 +24,6 @@ const VIEWS = {
   assistant: { label: 'AI Assistant', icon: Sparkles, Component: Assistant },
 };
 
-const fetchPrograms = USE_DEMO_PROGRAMS ? () => demoRequest(demoPrograms) : getPrograms;
-
 export default function AdminDashboard() {
   const { logout } = useAuth();
   const navigate = useNavigate();
@@ -34,7 +31,7 @@ export default function AdminDashboard() {
   // Shared by Overview and Students, so the choice stays when moving between them
   const [selectedProgramId, setSelectedProgramId] = useState(null);
 
-  const programsQuery = useQuery({ queryKey: QUERY_KEYS.programs, queryFn: fetchPrograms });
+  const programsQuery = useQuery({ queryKey: QUERY_KEYS.programs, queryFn: getPrograms });
 
   const items = Object.entries(VIEWS).map(([key, { label, icon }]) => ({
     label,

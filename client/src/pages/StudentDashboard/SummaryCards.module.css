@@ -2,3 +2,39 @@
 
 .root {
 }
+
+.row {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 1fr 1.6fr;
+  gap: 20px;
+}
+
+.control_card {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+  height: 100%;
+  width: 95%;
+}
+
+.card_space {
+  display: grid;
+  align-content: space-between;
+  height: 100%;
+}
+
+.number {
+  font-size: 32px;
+  font-weight: 700;
+}
+
+.recommended {
+  display: grid;
+  gap: 8px;
+  height: 100%;
+  align-content: start;
+}
+
+.recommended button {
+  margin-top: auto;
+}

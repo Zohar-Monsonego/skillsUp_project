@@ -13,10 +13,10 @@ import CopyButton from './CopyButton.jsx';
 import styles from './Students.module.css';
 
 // The color of the mastery bar uses the same limits as a skill's status on the server
-// (services/progress.js): from the target up, from 60 up, below 60. For display only.
+// (services/progress.js): from the program's target up, from 60 up, below 60. For display only.
 const PRACTICE_MIN = 60;
-function masteryColor(mastery) {
-  if (mastery >= DEFAULT_TARGET_SCORE) return SKILL_STATUS.achieved.color;
+function masteryColor(mastery, targetScore) {
+  if (mastery >= targetScore) return SKILL_STATUS.achieved.color;
   if (mastery >= PRACTICE_MIN) return SKILL_STATUS.practice.color;
   return SKILL_STATUS.reinforcement.color;
 }
@@ -52,7 +52,7 @@ export default function Students({ programs, selectedProgram, onSelectProgram })
       return <p className="message message-error">{analyticsQuery.error.message}</p>;
     }
 
-    const { students, studentsCount } = analyticsQuery.data;
+    const { students, studentsCount, targetScore = DEFAULT_TARGET_SCORE } = analyticsQuery.data;
     // Nobody joined yet: what the teacher needs is the join code to send
     if (students.length === 0) {
       return (
@@ -90,6 +90,7 @@ export default function Students({ programs, selectedProgram, onSelectProgram })
                 <StudentRow
                   key={student._id}
                   student={student}
+                  targetScore={targetScore}
                   onReport={() => setReportStudent(student)}
                 />
               ))}
@@ -104,7 +105,7 @@ export default function Students({ programs, selectedProgram, onSelectProgram })
   }
 }
 
-function StudentRow({ student, onReport }) {
+function StudentRow({ student, targetScore, onReport }) {
   // No answers yet: the student did not take a quiz, so mastery means nothing yet
   const notTested = student.average === null;
 
@@ -122,7 +123,7 @@ function StudentRow({ student, onReport }) {
             <div className={styles.bar}>
               <ProgressBar
                 value={student.mastery}
-                color={masteryColor(student.mastery)}
+                color={masteryColor(student.mastery, targetScore)}
                 label={`${student.name} mastery`}
               />
             </div>

@@ -5,22 +5,14 @@ import Modal from '../../components/Modal.jsx';
 import ProgressBar from '../../components/ProgressBar.jsx';
 import { getStudentReport } from '../../api/analytics.api.js';
 import { QUERY_KEYS, SKILL_STATUS, formatScore } from '../../constants.js';
-import { USE_DEMO_REPORT, demoReports, demoRequest } from './demoData.js';
 import styles from './StudentReport.module.css';
-
-function fetchReport(programId, studentId) {
-  if (!USE_DEMO_REPORT) return getStudentReport(programId, studentId);
-  const report = demoReports[studentId];
-  if (!report) return Promise.reject(new Error('No demo report for this student'));
-  return demoRequest(report);
-}
 
 // A window with the score of one student in every skill.
 // student: the row from the Students table, or null when the window is closed.
 export default function StudentReport({ programId, student, onClose }) {
   const reportQuery = useQuery({
     queryKey: QUERY_KEYS.studentReport(programId, student?._id),
-    queryFn: () => fetchReport(programId, student._id),
+    queryFn: () => getStudentReport(programId, student._id),
     // Load only when the window is open
     enabled: Boolean(student),
   });

@@ -1,6 +1,6 @@
 // Owner: Dev C (ג)
 // The only place that calculates progress, for both the student and the teacher.
-import { SKILL_STATUS, PRACTICE_MIN_SCORE } from '../constants.js';
+import { SKILL_STATUS, PRACTICE_MIN_SCORE, QUIZ_TYPES } from '../constants.js';
 
 function getStatus(score, targetScore) {
   if (score === null) {
@@ -12,6 +12,29 @@ function getStatus(score, targetScore) {
   } else {
     return SKILL_STATUS.REINFORCEMENT;
   }
+}
+
+export function average(scores) {
+  const scoreWithoutNull = scores.filter((score) => {
+    return score !== null;
+  });
+
+  if (scoreWithoutNull.length === 0) {
+    return null;
+  }
+
+  return Math.round(
+    scoreWithoutNull.reduce((sum, score) => sum + score, 0) / scoreWithoutNull.length,
+  );
+}
+
+export function studentAverage(results) {
+  //keeping only the results of the general tests
+  const generalResults = results.filter((result) => result.type === QUIZ_TYPES.GENERAL);
+
+  const resultsScores = generalResults.map((result) => result.score);
+
+  return average(resultsScores);
 }
 
 // No answers -> null ("Not tested"), not 0.
@@ -49,26 +72,16 @@ export function calculateProgress(program, results) {
       return { _id: skill._id, name: skill.name, score, status };
     });
 
-    //keeping all the skills that has been tested
-    const tested = skills.filter((skill) => {
-      return skill.score !== null;
-    });
+    //calculating the average score of all the skills that has been tested
+    const topicScore = average(skills.map((skill) => skill.score));
 
-    let topicScore;
-    if (tested.length === 0) {
-      topicScore = null;
-    } else {
-      topicScore = Math.round(
-        tested.reduce((sum, skill_tested) => sum + skill_tested.score, 0) / tested.length,
-      );
-    }
-
+    //getting the status of the scores according to its score
     const status = getStatus(topicScore, program.targetScore);
     return {
       _id: topic._id,
       name: topic.name,
       text: topic.text,
-      pdfUrl: topic.pdfUrl,
+      pdfName: topic.pdfName,
       score: topicScore,
       status,
       skills,
@@ -77,10 +90,12 @@ export function calculateProgress(program, results) {
 
   const allSkills = topics.flatMap((topic) => topic.skills);
 
-  //finding the most low scored skill to be recommended to practice later
-  const candidates = allSkills.filter((skill) => {
-    return skill.score !== null && skill.status !== SKILL_STATUS.ACHIEVED;
-  });
+  //finding the most low scored skill to be recommended to practice later and finding which topic it connected
+  const candidates = topics.flatMap((topic) =>
+    topic.skills
+      .filter((skill) => skill.score !== null && skill.status !== SKILL_STATUS.ACHIEVED)
+      .map((skill) => ({ ...skill, topicName: topic.name })),
+  );
 
   const recommendedSkill =
     candidates.length === 0
