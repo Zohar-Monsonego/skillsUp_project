@@ -16,7 +16,7 @@ const FEATURES = [
 ];
 
 // Step 1: the Google button (LoginForm). A registered user goes straight home.
-// Step 2: only for a new user: choose a role, and a join code for a student (RegisterForm).
+// Step 2: only for a new user: choose a role (RegisterForm).
 export default function AuthPage() {
   const { user, loading, login } = useAuth();
   const navigate = useNavigate();

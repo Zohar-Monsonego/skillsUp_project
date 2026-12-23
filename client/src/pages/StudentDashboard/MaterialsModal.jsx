@@ -19,8 +19,8 @@ export default function MaterialsModal({ topic, programId, onClose }) {
         <div className="stack">
           {!topic.text && !topic.pdfName && <p className="muted">No study materials yet</p>}
           {topic.text && <p>{topic.text}</p>}
-          {topic.pdfName && (
-            <a href={topic.pdfName} target="_blank" rel="noreferrer" className={styles.pdf}>
+          {topic.pdfUrl && (
+            <a href={topic.pdfUrl} target="_blank" rel="noreferrer" className={styles.pdf}>
               <FileText size={20} />
               <span>{topic.name} summary.pdf</span>
               <span className={`hint ${styles.pdfLabel}`}>PDF</span>

@@ -12,8 +12,11 @@
   gap: 4px;
 }
 
-/* The Google button has a fixed look; only its place is ours */
+/* The Google button has a fixed look; only its place is ours.
+   color-scheme: light matches Google's iframe; with the page's dark scheme the browser
+   paints a white box behind it (the white edges on hover). */
 .button {
+  color-scheme: light;
   display: flex;
   justify-content: center;
   padding: var(--space-1) 0;
