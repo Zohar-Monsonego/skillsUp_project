@@ -28,7 +28,7 @@ export default function SummaryCards({ summary, recommended }) {
           <div className={styles.card_space}>
             <Target color="var(--color-purple)" />
             <div>
-              <p className={styles.number}>{summary.average === null ? '-' : summary.average}%</p>
+              <p className={styles.number}>{summary.average === null ? '-' : `${summary.average}%`}</p>
               <p className="hint">Average score</p>
             </div>
           </div>
