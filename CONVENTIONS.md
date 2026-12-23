@@ -141,12 +141,22 @@
 
 ### מבחן (ד)
 
-```js
-// POST /api/quizzes/start   body: { programId, type, skillId }
-{ program: { _id, name }, type, questions: [{ _id, question, options }] }
+שלושה סוגי מבחנים. כל סוג מקבל רק את המזהה שלו, ושילוב אחר מחזיר 400.
 
-// POST /api/quizzes/submit   body: { programId, type, answers: [{ questionId, selected }] }
-{ score, correct, total,
-  skills: [{ _id, name, correct, total }],
-  mistakes: [{ number, skillName, question, selectedText, correctText }] }
+| `type` | מה נשלח | השאלות | כתובת בלקוח |
+| --- | --- | --- | --- |
+| `general` | בלי `topicId` ובלי `skillId` | מכל הקורס, מפוזרות בין המיומנויות | `PATHS.quiz(programId)` |
+| `topic` | `topicId` | מכל המיומנויות של הנושא | `PATHS.topicQuiz(programId, topicId)` |
+| `focused` | `skillId` | מהמיומנות בלבד | `PATHS.focusedQuiz(programId, skillId)` |
+
+עד 10 שאלות בכל מבחן. ממוצע התלמידה מחושב ממבחני `general` בלבד, וציוני המיומנויות מכל הסוגים.
+
+```js
+// POST /api/quizzes/start   body: { programId, type, topicId?, skillId? }
+{ message, type, questions: [{ _id, question, options, topicId, skillId }] }   // without correctAnswer
+
+// POST /api/quizzes/submit   body: { programId, type, topicId?, skillId?, answers: [{ questionId, selected }] }
+{ message, resultId, score, totalQuestions, correctCount,
+  skills: [{ skillId, skillName, correct, total, score }],
+  mistakes: [{ questionId, question, skillId, options, selected, correctAnswer }] }
 ```
