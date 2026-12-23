@@ -15,7 +15,8 @@
 
 import { request } from './client.js';
 
-// type: 'general' (one topic, with topicId) or 'focused' (one skill, with skillId)
+// type: 'general' (whole course, no ids), 'topic' (one topic, with topicId)
+// or 'focused' (one skill, with skillId). An id that is undefined is not sent.
 export const startQuiz = ({ programId, type, topicId, skillId }) =>
   request('/quizzes/start', {
     method: 'POST',

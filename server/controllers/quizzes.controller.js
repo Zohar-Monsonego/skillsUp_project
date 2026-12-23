@@ -7,16 +7,35 @@ import User from '../models/User.js';
 
 import { OPTIONS_PER_QUESTION, MAX_QUIZ_QUESTIONS, QUIZ_TYPES } from '../constants.js';
 
-// general = one topic (topicId), focused = one skill (skillId).
-// Returns the question field and value to filter by, or an error message.
+const isMissing = (value) => value === undefined || value === null;
+
+// What the quiz is about, by type:
+// general = the whole course (no topicId, no skillId)
+// topic   = one topic (topicId only)
+// focused = one skill (skillId only)
+// Returns the question field and value to filter by (field: null = the whole course), or an error message.
 function getQuizTarget(type, topicId, skillId) {
   if (type === QUIZ_TYPES.GENERAL) {
+    if (!isMissing(topicId) || !isMissing(skillId)) {
+      return { error: 'A general quiz does not take a topic ID or a skill ID' };
+    }
+    return { field: null };
+  }
+
+  if (type === QUIZ_TYPES.TOPIC) {
+    if (!isMissing(skillId)) {
+      return { error: 'A topic quiz does not take a skill ID' };
+    }
     if (!mongoose.isObjectIdOrHexString(topicId)) {
       return { error: 'Valid topic ID is required' };
     }
     return { field: 'topicId', id: new mongoose.Types.ObjectId(topicId) };
   }
 
+  // focused
+  if (!isMissing(topicId)) {
+    return { error: 'A focused quiz does not take a topic ID' };
+  }
   if (!mongoose.isObjectIdOrHexString(skillId)) {
     return { error: 'Valid skill ID is required' };
   }
@@ -28,7 +47,53 @@ function targetInProgram(program, target) {
   if (target.field === 'topicId') {
     return program.topics.some((topic) => topic._id.equals(target.id));
   }
-  return program.topics.some((topic) => topic.skills.some((skill) => skill._id.equals(target.id)));
+  if (target.field === 'skillId') {
+    return program.topics.some((topic) => topic.skills.some((skill) => skill._id.equals(target.id)));
+  }
+  return true;
+}
+
+const targetNotFound = (target) =>
+  target.field === 'topicId' ? 'Topic not found in program' : 'Skill not found in program';
+
+const NO_QUESTIONS = {
+  [QUIZ_TYPES.GENERAL]: 'This course has no questions yet',
+  [QUIZ_TYPES.TOPIC]: 'This topic has no questions yet',
+  [QUIZ_TYPES.FOCUSED]: 'This skill has no questions yet',
+};
+
+// Random order (Fisher-Yates)
+function shuffle(list) {
+  const copy = [...list];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+// Takes up to `max` questions, one skill at a time in turn, so that a quiz on
+// several skills is spread over all of them and not filled by one skill.
+// Inside each skill the questions are random.
+function pickAcrossSkills(questions, max) {
+  const bySkill = new Map();
+  for (const question of shuffle(questions)) {
+    const key = question.skillId.toString();
+    if (!bySkill.has(key)) bySkill.set(key, []);
+    bySkill.get(key).push(question);
+  }
+
+  const groups = shuffle([...bySkill.values()]);
+  const picked = [];
+
+  while (picked.length < max && groups.some((group) => group.length > 0)) {
+    for (const group of groups) {
+      if (picked.length === max) break;
+      if (group.length > 0) picked.push(group.pop());
+    }
+  }
+
+  return shuffle(picked);
 }
 
 export async function startQuiz(req, res, next) {
@@ -50,7 +115,7 @@ export async function startQuiz(req, res, next) {
       });
     }
 
-    // Validate the topic (general) or the skill (focused)
+    // Validate topicId / skillId for this quiz type
     const target = getQuizTarget(type, topicId, skillId);
 
     if (target.error) {
@@ -89,33 +154,34 @@ export async function startQuiz(req, res, next) {
     // The topic or the skill must belong to this program
     if (!targetInProgram(program, target)) {
       return res.status(404).json({
-        message: target.field === 'topicId' ? 'Topic not found in program' : 'Skill not found in program',
+        message: targetNotFound(target),
       });
     }
 
-    // Create filter object: questions of this topic (general) or this skill (focused)
-    const filter = {
-      program: new mongoose.Types.ObjectId(programId),
-      [target.field]: target.id,
-    };
+    // Create filter object: the whole course (general), one topic (topic) or one skill (focused)
+    const filter = { program: program._id };
 
-    // Get random questions without correct answers
-    const questions = await Question.aggregate([
-      { $match: filter },
-      { $sample: { size: MAX_QUIZ_QUESTIONS } },
-      { $project: { correctAnswer: 0 } },
-    ]);
+    if (target.field) {
+      filter[target.field] = target.id;
+    }
 
-    // Check if questions array is empty
-    if (questions.length === 0) {
+    // All the matching questions, without correct answers
+    const pool = await Question.find(filter).select('-correctAnswer').lean();
+
+    // Check if there are no questions
+    if (pool.length === 0) {
       return res.status(404).json({
-        message: 'No questions found for the given criteria',
+        message: NO_QUESTIONS[type],
       });
     }
+
+    // Up to 10 random questions, spread over the skills
+    const questions = pickAcrossSkills(pool, MAX_QUIZ_QUESTIONS);
 
     // Return questions to client
     return res.status(200).json({
       message: 'Quiz started successfully',
+      type,
       questions,
     });
   } catch (error) {
@@ -144,7 +210,7 @@ export async function submitQuiz(req, res, next) {
       });
     }
 
-    // Validate the topic (general) or the skill (focused)
+    // Validate topicId / skillId for this quiz type
     const target = getQuizTarget(type, topicId, skillId);
 
     if (target.error) {
@@ -204,7 +270,7 @@ export async function submitQuiz(req, res, next) {
     // The topic or the skill must belong to this program
     if (!targetInProgram(program, target)) {
       return res.status(404).json({
-        message: target.field === 'topicId' ? 'Topic not found in program' : 'Skill not found in program',
+        message: targetNotFound(target),
       });
     }
 
@@ -231,8 +297,9 @@ export async function submitQuiz(req, res, next) {
       });
     }
 
-    // Every question must belong to the quiz's topic (general) or skill (focused)
-    const allInTarget = questions.every((q) => q[target.field].equals(target.id));
+    // Every question must belong to the quiz's topic (topic) or skill (focused)
+    const allInTarget =
+      !target.field || questions.every((q) => q[target.field].equals(target.id));
 
     if (!allInTarget) {
       return res.status(400).json({

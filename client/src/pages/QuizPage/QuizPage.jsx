@@ -4,14 +4,53 @@ import { useState, useRef } from 'react';
 import Results from './Results.jsx';
 import { useParams, useSearchParams, useNavigate } from 'react-router';
 
-import { useQuery, useMutation } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { startQuiz, submitQuiz } from '../../api/quizzes.api.js';
 
-import { PATHS, QUIZ_TYPES } from '../../constants.js';
+import { PATHS, QUIZ_TYPES, QUERY_KEYS } from '../../constants.js';
 
 import Question from './Question.jsx';
 import styles from './QuizPage.module.css';
+
+const QUIZ_TITLES = {
+  [QUIZ_TYPES.GENERAL]: 'General Quiz',
+  [QUIZ_TYPES.TOPIC]: 'Topic Quiz',
+  [QUIZ_TYPES.FOCUSED]: 'Focused Practice',
+};
+
+// An id from the server: 24 hex characters
+const ID_PATTERN = /^[0-9a-f]{24}$/i;
+
+// Reads the quiz type from the address:
+// no parameter -> general, ?topic=<topicId> -> topic, ?skill=<skillId> -> focused.
+// A parameter that is there but empty or not valid is an error, not a general quiz.
+function readQuizTarget(searchParams) {
+  const hasTopic = searchParams.has('topic');
+  const hasSkill = searchParams.has('skill');
+
+  if (hasTopic && hasSkill) {
+    return { error: 'This link has both a topic and a skill. Choose one of them to practice.' };
+  }
+
+  if (hasTopic) {
+    const topicId = searchParams.get('topic');
+    if (!ID_PATTERN.test(topicId)) {
+      return { error: topicId ? 'This topic link is not valid.' : 'This link is missing the topic.' };
+    }
+    return { type: QUIZ_TYPES.TOPIC, topicId };
+  }
+
+  if (hasSkill) {
+    const skillId = searchParams.get('skill');
+    if (!ID_PATTERN.test(skillId)) {
+      return { error: skillId ? 'This skill link is not valid.' : 'This link is missing the skill.' };
+    }
+    return { type: QUIZ_TYPES.FOCUSED, skillId };
+  }
+
+  return { type: QUIZ_TYPES.GENERAL };
+}
 
 export default function QuizPage() {
   const [attempt, setAttempt] = useState(0);
@@ -19,29 +58,20 @@ export default function QuizPage() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
 
-  // general = one topic (?topic=<topicId>), focused = one skill (?skill=<skillId>)
-  const topicId = searchParams.get('topic');
-  const skillId = searchParams.get('skill');
+  const { type, topicId, skillId, error } = readQuizTarget(searchParams);
 
-  // Exactly one of them must be in the address: never fall back to a whole-course quiz
-  if (Boolean(topicId) === Boolean(skillId)) {
+  if (error) {
     return (
       <main className="page">
-        <p role="alert">
-          {topicId
-            ? 'Choose either a topic or a skill to practice, not both.'
-            : 'Choose a topic or a skill to practice.'}
-        </p>
+        <p role="alert">{error}</p>
         <button onClick={() => navigate(PATHS.student)}>Back to Dashboard</button>
       </main>
     );
   }
 
-  const type = topicId ? QUIZ_TYPES.GENERAL : QUIZ_TYPES.FOCUSED;
-
   return (
     <QuizSession
-      key={`${programId}:${type}:${topicId || skillId}:${attempt}`}
+      key={`${programId}:${type}:${topicId || ''}:${skillId || ''}:${attempt}`}
       programId={programId}
       type={type}
       topicId={topicId}
@@ -54,6 +84,7 @@ export default function QuizPage() {
 
 function QuizSession({ programId, type, topicId, skillId, attempt, onPracticeAgain }) {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
 
   // States
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -89,6 +120,8 @@ function QuizSession({ programId, type, topicId, skillId, attempt, onPracticeAga
 
     onSuccess: (data) => {
       setResult(data);
+      // The student home page shows the new scores when the student goes back
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.dashboard });
     },
 
     onError: () => {
@@ -108,6 +141,8 @@ function QuizSession({ programId, type, topicId, skillId, attempt, onPracticeAga
         <p>{error.message}</p>
 
         <button onClick={() => refetch()}>Try Again</button>
+
+        <button onClick={() => navigate(PATHS.student)}>Back to Dashboard</button>
       </main>
     );
   }
@@ -204,7 +239,7 @@ function QuizSession({ programId, type, topicId, skillId, attempt, onPracticeAga
           Back to Dashboard
         </button>
 
-        <h1>{type === QUIZ_TYPES.FOCUSED ? 'Focused Practice' : 'General Quiz'}</h1>
+        <h1>{QUIZ_TITLES[type]}</h1>
 
         <p>
           Question {currentIndex + 1} of {questions.length}

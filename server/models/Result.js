@@ -17,7 +17,7 @@ const resultSchema = new mongoose.Schema(
   {
     student: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
     program: { type: mongoose.Schema.Types.ObjectId, ref: 'Program', required: true, index: true },
-    // general = the whole course, focused = one weak skill
+    // general = the whole course, topic = one topic, focused = one skill
     type: { type: String, enum: Object.values(QUIZ_TYPES), required: true },
     score: { type: Number, required: true, min: 0, max: 100 },
     answers: [answerSchema],

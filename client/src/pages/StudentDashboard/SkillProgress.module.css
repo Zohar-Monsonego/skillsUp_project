@@ -48,6 +48,14 @@
 }
 
 .skill {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.skillInfo {
+  flex: 1;
+  min-width: 0;
   display: grid;
   gap: 6px;
 }
