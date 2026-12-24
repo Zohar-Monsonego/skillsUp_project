@@ -85,26 +85,6 @@ Vite forwards `/api` and `/uploads` to the server, so the client needs no server
 | `client` | `npm run build` | Build for production into `client/dist` |
 | `client` | `npm run preview` | Serve the production build |
 
-## Demo Data
-
-```bash
-cd server
-npm run seed
-```
-
-> **Warning:** use a test database only. The script deletes all users, programs, questions and results.
-
-It creates:
-
-- A teacher (`teacher@skillsup.com`) and five students (`shilat`, `zoar`, `hodaya`, `tair`, `shira` `@skillsup.com`) with quiz results.
-- A published program, **Cyber Training**, with join code `CYB-7K42`.
-
-The demo accounts have no real Google account, so you cannot sign in as them. They fill the teacher's dashboard with data. To try the student side, sign in with your own Google account and join with `CYB-7K42`.
-
-Sample files for question import:
-
-- `server/seed/valid-questions.json`: valid questions.
-- `server/seed/invalid-questions.json`: questions that fail validation.
 
 ## Pages
 
