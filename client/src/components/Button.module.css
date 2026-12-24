@@ -1,4 +1,4 @@
-/* Owner: Dev C (ג) */
+/* Owner: Dev C (×’) */
 
 .button {
   display: inline-flex;
@@ -56,4 +56,23 @@
   background: var(--color-active);
   border-color: var(--color-border-active);
   border-radius: var(--radius-sm);
+}
+
+/* The button that really deletes, for example in a confirmation window */
+.dangerSolid {
+  background: var(--color-danger-solid);
+  border-color: var(--color-danger);
+  color: var(--color-on-primary);
+  font-weight: 700;
+}
+
+/* A square delete button with only an icon inside */
+.iconDanger {
+  width: var(--control-height);
+  min-height: var(--control-height);
+  padding: 0;
+  background: transparent;
+  border-color: var(--color-danger-border);
+  border-radius: var(--radius-md);
+  color: var(--color-danger);
 }

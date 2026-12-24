@@ -7,6 +7,8 @@ export const getProgram = (id) => request(`/programs/${id}`);
 export const createProgram = (program) => request('/programs', { method: 'POST', body: program });
 export const updateProgram = (id, program) =>
   request(`/programs/${id}`, { method: 'PUT', body: program });
+// Deletes the program with its questions, results and files
+export const deleteProgram = (id) => request(`/programs/${id}`, { method: 'DELETE' });
 
 const uploadTo = (path, file) => {
   const form = new FormData();
