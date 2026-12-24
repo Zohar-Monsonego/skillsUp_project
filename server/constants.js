@@ -3,7 +3,8 @@
 
 export const ROLES = { TEACHER: 'teacher', STUDENT: 'student' };
 
-export const QUIZ_TYPES = { GENERAL: 'general', FOCUSED: 'focused' };
+// general = the whole course, topic = one topic, focused = one skill
+export const QUIZ_TYPES = { GENERAL: 'general', TOPIC: 'topic', FOCUSED: 'focused' };
 export const MAX_QUIZ_QUESTIONS = 10;
 export const OPTIONS_PER_QUESTION = 4;
 

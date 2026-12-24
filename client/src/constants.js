@@ -24,7 +24,8 @@ export const HOME_BY_ROLE = {
 // The name under which the token is kept in localStorage
 export const TOKEN_KEY = 'skillsup-token';
 
-export const QUIZ_TYPES = { GENERAL: 'general', FOCUSED: 'focused' };
+// general = the whole course, topic = one topic, focused = one skill
+export const QUIZ_TYPES = { GENERAL: 'general', TOPIC: 'topic', FOCUSED: 'focused' };
 export const MAX_QUIZ_QUESTIONS = 10;
 export const OPTIONS_PER_QUESTION = 4;
 export const DEFAULT_TARGET_SCORE = 80;

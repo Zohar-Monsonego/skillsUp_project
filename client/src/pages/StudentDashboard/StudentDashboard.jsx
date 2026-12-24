@@ -34,10 +34,6 @@ export default function StudentDashboard() {
       onClick: () => setActiveView('home'),
     },
     {
-      label: 'My Progress',
-      active: false,
-    },
-    {
       label: 'AI Tutor',
       icon: Sparkles,
       active: activeView === 'tutor',
@@ -75,6 +71,13 @@ export default function StudentDashboard() {
         <div className="grid">
           {isPending && <p className="muted">Loading...</p>}
           {error && <p className="message message-error">{error.message}</p>}
+
+          {data && data.programs.length === 0 && (
+            <EmptyState
+              title="No courses yet"
+              text="Use the Join course button above to add one with your teacher's code"
+            />
+          )}
 
           {data &&
             data.programs.map((program) => {

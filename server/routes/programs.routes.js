@@ -10,6 +10,7 @@ import {
   createProgram,
   getProgram,
   updateProgram,
+  deleteProgram,
   uploadTopicPdf,
   importQuestions,
 } from '../controllers/programs.controller.js';
@@ -23,6 +24,7 @@ router.get('/', teacher, listPrograms);
 router.post('/', teacher, createProgram);
 router.get('/:id', owner, getProgram);
 router.put('/:id', owner, updateProgram);
+router.delete('/:id', owner, deleteProgram);
 router.post('/:id/topics/:topicId/pdf', owner, uploadPdf, uploadTopicPdf);
 router.post('/:id/topics/:topicId/questions', owner, uploadJson, importQuestions);
 
