@@ -9,6 +9,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { startQuiz, submitQuiz } from '../../api/quizzes.api.js';
 
 import { PATHS, QUIZ_TYPES, QUERY_KEYS } from '../../constants.js';
+import { useAssistant } from '../../context/AssistantContext.jsx';
 
 import Question from './Question.jsx';
 import styles from './QuizPage.module.css';
@@ -92,6 +93,21 @@ function QuizSession({ programId, type, topicId, skillId, attempt, onPracticeAga
   const [result, setResult] = useState(null);
 
   const submitLock = useRef(false);
+
+  // No AI tutor while answering. After the quiz is sent, it helps with the results:
+  // the server already has the new scores, so it knows the weak skills.
+  useAssistant(
+    result
+      ? {
+          programId,
+          suggestions: [
+            'Explain my weakest skill in simple words',
+            'Give me a practice question for my weakest skill',
+            'What should I practise next?',
+          ],
+        }
+      : null
+  );
 
   // Load quiz questions
   const { data, isPending, isError, error, refetch } = useQuery({
