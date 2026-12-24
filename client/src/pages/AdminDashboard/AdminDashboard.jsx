@@ -3,25 +3,25 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
-import { LayoutGrid, Users, Layers, Sparkles, Plus } from 'lucide-react';
+import { LayoutGrid, Users, Layers, Plus } from 'lucide-react';
 import Sidebar from '../../components/Sidebar.jsx';
 import EmptyState from '../../components/EmptyState.jsx';
 import Button from '../../components/Button.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
+import { useAssistant } from '../../context/AssistantContext.jsx';
 import { getPrograms } from '../../api/programs.api.js';
 import { PATHS, QUERY_KEYS } from '../../constants.js';
 import Overview from './Overview.jsx';
 import Students from './Students.jsx';
 import Programs from './Programs.jsx';
-import Assistant from './Assistant.jsx';
 import styles from './AdminDashboard.module.css';
 
-// The sections of the teacher home page, in the order they appear in the sidebar
+// The sections of the teacher home page, in the order they appear in the sidebar.
+// The AI assistant is not a section: it opens from the button in the corner (AssistantWidget).
 const VIEWS = {
   overview: { label: 'Overview', icon: LayoutGrid, Component: Overview },
   students: { label: 'Students', icon: Users, Component: Students },
   programs: { label: 'Programs', icon: Layers, Component: Programs },
-  assistant: { label: 'AI Assistant', icon: Sparkles, Component: Assistant },
 };
 
 export default function AdminDashboard() {
@@ -32,6 +32,20 @@ export default function AdminDashboard() {
   const [selectedProgramId, setSelectedProgramId] = useState(null);
 
   const programsQuery = useQuery({ queryKey: QUERY_KEYS.programs, queryFn: getPrograms });
+  const programs = programsQuery.data ?? [];
+  // The first program until the teacher picks one, or if the picked one is gone
+  const selectedProgram =
+    programs.find((program) => program._id === selectedProgramId) ?? programs[0];
+
+  // The assistant starts with the program selected here, and has its own list to switch
+  useAssistant(
+    selectedProgram
+      ? {
+          programs: programs.map(({ _id, name }) => ({ _id, name })),
+          programId: selectedProgram._id,
+        }
+      : null,
+  );
 
   const items = Object.entries(VIEWS).map(([key, { label, icon }]) => ({
     label,
@@ -56,8 +70,6 @@ export default function AdminDashboard() {
       return <p className="message message-error">{programsQuery.error.message}</p>;
     }
 
-    const programs = programsQuery.data;
-
     // A new teacher: instead of the sections, one way forward
     if (programs.length === 0) {
       return (
@@ -74,10 +86,6 @@ export default function AdminDashboard() {
         />
       );
     }
-
-    // The first program until the teacher picks one, or if the picked one is gone
-    const selectedProgram =
-      programs.find((program) => program._id === selectedProgramId) ?? programs[0];
 
     const { Component } = VIEWS[activeView];
     return (
