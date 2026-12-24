@@ -78,8 +78,8 @@ export default function PrivacyPage() {
 
         <h2>Contact</h2>
         <p>
-          For any question or deletion request, write to the support email shown on the Google
-          sign-in screen of skillsUp.
+          For any question or deletion request, write to{' '}
+          <a href="mailto:skillsup.support@gmail.com">skillsup.support@gmail.com</a>.
         </p>
       </article>
     </main>
