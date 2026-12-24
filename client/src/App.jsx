@@ -8,11 +8,13 @@ import AdminDashboard from './pages/AdminDashboard/AdminDashboard.jsx';
 import ProgramBuilder from './pages/ProgramBuilder/ProgramBuilder.jsx';
 import StudentDashboard from './pages/StudentDashboard/StudentDashboard.jsx';
 import QuizPage from './pages/QuizPage/QuizPage.jsx';
+import PrivacyPage from './pages/PrivacyPage/PrivacyPage.jsx';
 
 export default function App() {
   return (
     <Routes>
       <Route path={PATHS.auth} element={<AuthPage />} />
+      <Route path={PATHS.privacy} element={<PrivacyPage />} />
 
       <Route element={<RequireRole role={ROLES.TEACHER} />}>
         <Route path={PATHS.teacher} element={<AdminDashboard />} />
