@@ -1,17 +1,21 @@
 // Owner: Dev A (א)
 
+import { useState } from 'react';
 import { useNavigate } from 'react-router';
-import { Plus, Pencil } from 'lucide-react';
+import { Plus, Pencil, Trash2 } from 'lucide-react';
 import Card from '../../components/Card.jsx';
 import Button from '../../components/Button.jsx';
 import { PATHS } from '../../constants.js';
 import CopyButton from './CopyButton.jsx';
+import DeleteProgramModal from './DeleteProgramModal.jsx';
 import styles from './Programs.module.css';
 
-// A card for each program: numbers, join code, Copy and Edit.
+// A card for each program: numbers, join code, Copy, Edit and Delete.
 // The program pages themselves (create and edit) belong to Dev B. Here we only link to them.
 export default function Programs({ programs }) {
   const navigate = useNavigate();
+  // The program whose delete window is open, or null
+  const [programToDelete, setProgramToDelete] = useState(null);
 
   return (
     <section className={`stack ${styles.root}`}>
@@ -52,12 +56,30 @@ export default function Programs({ programs }) {
                   >
                     <Pencil size={20} aria-hidden="true" /> Edit
                   </Button>
+
+                  <Button
+                    variant="iconDanger"
+                    aria-label={`Delete ${program.name}`}
+                    title="Delete program"
+                    onClick={() => setProgramToDelete(program)}
+                  >
+                    <Trash2 size={20} aria-hidden="true" />
+                  </Button>
                 </div>
               </div>
             </Card>
           </li>
         ))}
       </ul>
+
+      {/* A new key for each program, so the typed code starts empty every time */}
+      {programToDelete && (
+        <DeleteProgramModal
+          key={programToDelete._id}
+          program={programToDelete}
+          onClose={() => setProgramToDelete(null)}
+        />
+      )}
     </section>
   );
 }
