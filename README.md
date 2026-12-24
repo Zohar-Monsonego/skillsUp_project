@@ -147,6 +147,8 @@ All routes start with `/api`. Every route except `auth/google*` and `health` nee
 
 ## Project Structure
 
+[![Architecture diagram](https://gitdiagram.com/diagram-badge.svg)](https://gitdiagram.com/zohar-monsonego/skillsup_project?utm_source=readme&utm_medium=badge)
+
 Each file has its CSS module next to it (`Name.module.css`); those files are not listed below.
 
 ```text
