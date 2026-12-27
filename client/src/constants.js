@@ -6,6 +6,7 @@ export const ROLES = { TEACHER: 'teacher', STUDENT: 'student' };
 // Links between pages. Use these and not a typed address.
 export const PATHS = {
   auth: '/',
+  privacy: '/privacy',
   teacher: '/teacher',
   newProgram: '/teacher/programs/new',
   editProgram: (id) => `/teacher/programs/${id}/edit`,
