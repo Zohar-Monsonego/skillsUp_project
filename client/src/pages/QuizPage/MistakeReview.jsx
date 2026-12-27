@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import ExplainMistake from '../../components/ExplainMistake.jsx';
+import { AnswerText, QuestionText, hasCodeOptions } from '../../components/QuestionText.jsx';
 import styles from './MistakeReview.module.css';
 
 export default function MistakeReview({ mistakes, programId }) {
@@ -50,9 +51,11 @@ export default function MistakeReview({ mistakes, programId }) {
                 MISTAKE {index + 1}
               </p>
 
-              <h3>{mistake.question}</h3>
+              <QuestionText question={mistake} as="h3" />
 
-              <div className={styles.options}>
+              <div
+                className={`${styles.options} ${hasCodeOptions(mistake) ? styles.codeOptions : ''}`}
+              >
 
                 {mistake.options.map((option, optionIndex) => {
 
@@ -74,9 +77,12 @@ export default function MistakeReview({ mistakes, programId }) {
                       `}
                     >
 
-                      <span>
-                        {String.fromCharCode(65 + optionIndex)}.
-                        {' '}{option}
+                      <span className={styles.optionLabel}>
+                        <span>{String.fromCharCode(65 + optionIndex)}.</span>
+                        <AnswerText
+                          text={option}
+                          isCode={Boolean(mistake.codeOptions?.[optionIndex])}
+                        />
                       </span>
 
                       {isCorrect && (

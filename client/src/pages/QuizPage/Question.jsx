@@ -2,6 +2,12 @@
 
 import { Check, X } from 'lucide-react';
 import ExplainMistake from '../../components/ExplainMistake.jsx';
+import {
+  AnswerText,
+  QuestionText,
+  RichText,
+  hasCodeOptions,
+} from '../../components/QuestionText.jsx';
 import styles from './Question.module.css';
 
 // feedback (practice only): { isCorrect, correctAnswer } once the answer was checked.
@@ -17,6 +23,7 @@ export default function Question({
   programId,
 }) {
   const locked = Boolean(feedback) || checking;
+  const isCodeOption = (index) => Boolean(question.codeOptions?.[index]);
 
   function optionClass(index) {
     if (feedback) {
@@ -29,9 +36,9 @@ export default function Question({
 
   return (
     <section className={styles.root}>
-      <h2>{question.question}</h2>
+      <QuestionText question={question} />
 
-      <div className={styles.options}>
+      <div className={`${styles.options} ${hasCodeOptions(question) ? styles.codeOptions : ''}`}>
         {question.options.map((option, index) => (
           <button
             key={index}
@@ -42,7 +49,7 @@ export default function Question({
             onClick={() => onSelect(index)}
           >
             <span>{String.fromCharCode(65 + index)}.</span>
-            <span className={styles.optionText}>{option}</span>
+            <AnswerText text={option} isCode={isCodeOption(index)} />
             {feedback && index === feedback.correctAnswer && (
               <Check size={20} className={styles.mark} aria-label="Correct answer" />
             )}
@@ -67,8 +74,14 @@ export default function Question({
               <>
                 <strong>Not quite.</strong> The correct answer is{' '}
                 <strong>
-                  {String.fromCharCode(65 + feedback.correctAnswer)}.{' '}
-                  {question.options[feedback.correctAnswer]}
+                  {String.fromCharCode(65 + feedback.correctAnswer)}
+                  {/* A code answer is too long for this line: it is marked green above */}
+                  {!isCodeOption(feedback.correctAnswer) && (
+                    <>
+                      .{' '}
+                      <RichText text={question.options[feedback.correctAnswer]} />
+                    </>
+                  )}
                 </strong>
               </>
             )}

@@ -8,7 +8,12 @@ import Conversation from '../models/Conversation.js';
 import Result from '../models/Result.js';
 import { OPTIONS_PER_QUESTION, ROLES } from '../constants.js';
 import { streamChat } from '../services/ai.js';
-import { buildMistakePrompt, buildSystemPrompt } from '../services/chatPrompts.js';
+import {
+  buildMistakePrompt,
+  buildSystemPrompt,
+  optionText,
+  questionText,
+} from '../services/chatPrompts.js';
 import { calculateProgress } from '../services/progress.js';
 import { getRemaining, refundMessage, countMessage } from '../services/chatLimit.js';
 
@@ -183,8 +188,10 @@ export async function explainMistake(req, res) {
     (await Conversation.findOne({ user: req.user.id, program: program._id })) ??
     new Conversation({ user: req.user.id, program: program._id, messages: [] });
 
-  // What the chat shows as the student's message
-  const userMessage = `Why is my answer wrong?\n\n${question.question}\nMy answer: ${question.options[selected]}\nCorrect answer: ${question.options[question.correctAnswer]}`;
+  // What the chat shows as the student's message: plain text, so the code goes without ``` fences
+  const plain = { fences: false };
+  const gap = question.code ? '\n\n' : '\n'; // a blank line after the code, before "My answer"
+  const userMessage = `Why is my answer wrong?\n\n${questionText(question, plain)}${gap}My answer: ${optionText(question, selected, plain)}\nCorrect answer: ${optionText(question, question.correctAnswer, plain)}`;
 
   await streamAndSave(req, res, conversation, {
     system: buildMistakePrompt(program, question, selected),
