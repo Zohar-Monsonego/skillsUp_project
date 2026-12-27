@@ -1,0 +1,48 @@
+.root {
+  min-height: 100vh;
+  padding: var(--space-4) var(--space-2);
+  background: var(--color-bg);
+}
+
+.card {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: var(--space-4);
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  color: var(--color-text-soft);
+  line-height: 1.65;
+}
+
+.card h1 {
+  margin: var(--space-2) 0 0;
+  color: var(--color-text);
+}
+
+.card h2 {
+  margin: var(--space-3) 0 var(--space-1);
+  font-size: 18px;
+  color: var(--color-text);
+}
+
+.card ul {
+  padding-inline-start: var(--space-3);
+}
+
+.card li + li {
+  margin-top: var(--space-1);
+}
+
+.card a {
+  color: var(--color-purple);
+}
+
+.muted {
+  color: var(--color-text-muted);
+}
+
+.back {
+  font-size: 14px;
+  text-decoration: none;
+}

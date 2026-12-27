@@ -1,10 +1,10 @@
 // Owner: Dev A (א)
 
 import { useState } from 'react';
-import { Navigate, useNavigate } from 'react-router';
+import { Link, Navigate, useNavigate } from 'react-router';
 import { GraduationCap, Target, Puzzle, BarChart3 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.jsx';
-import { HOME_BY_ROLE } from '../../constants.js';
+import { HOME_BY_ROLE, PATHS } from '../../constants.js';
 import LoginForm from './LoginForm.jsx';
 import RegisterForm from './RegisterForm.jsx';
 import styles from './AuthPage.module.css';
@@ -127,6 +127,9 @@ export default function AuthPage() {
             />
           )}
         </div>
+        <Link to={PATHS.privacy} className={styles.privacy}>
+          Privacy Policy
+        </Link>
       </section>
     </main>
   );

@@ -9,6 +9,7 @@ import Button from '../../components/Button.jsx';
 import Card from '../../components/Card.jsx';
 import Sidebar from '../../components/Sidebar.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
+import { useAssistant } from '../../context/AssistantContext.jsx';
 import { PATHS, QUERY_KEYS } from '../../constants.js';
 import StepDetails from './StepDetails.jsx';
 import StepTopics from './StepTopics.jsx';
@@ -90,6 +91,30 @@ function Builder({ initial, isEdit }) {
   const navigate = useNavigate();
   const isFirst = step === 0;
   const isLast = step === STEPS.length - 1;
+
+  const firstTopic = programDetails.topics[0]?.name?.trim();
+  // The AI assistant, as a panel at the side, so it does not cover the form.
+  // The chat belongs to a saved program: a new one is saved when leaving the topics step.
+  useAssistant(
+    programDetails._id
+      ? {
+          programId: programDetails._id,
+          docked: true,
+          // The AI writes questions as an import file (server/services/chatPrompts.js)
+          suggestions: [
+            firstTopic
+              ? `Write 5 questions for the topic "${firstTopic}" as an import file`
+              : 'Write 5 questions as an import file',
+            'Check my study text and suggest what to add',
+            'Suggest good wrong options for a question',
+          ],
+        }
+      : {
+          docked: true,
+          unavailable:
+            'The assistant opens after the topics are saved: fill in the details and the topics, then click Next.',
+        },
+  );
 
   const handleProgramDetailsChange = (details) => {
     setProgramDetails(details);

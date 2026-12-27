@@ -4,6 +4,8 @@ import { randomInt } from 'node:crypto';
 import { unlink } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import PdfFile from '../models/PdfFile.js';
+import Conversation from '../models/Conversation.js';
 import Program from '../models/Program.js';
 import Question from '../models/Question.js';
 import Result from '../models/Result.js';
@@ -30,7 +32,7 @@ export async function listPrograms(req, res) {
         topicsCount: program.topics.length,
         questionsCount,
       };
-    })
+    }),
   );
 
   res.json(result);
@@ -38,12 +40,33 @@ export async function listPrograms(req, res) {
 
 const uploadsDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'uploads');
 
+// "/api/files/6b2c..." -> "6b2c...". Old "/uploads/..." addresses (files on disk) -> null
+function fileIdFromUrl(url) {
+  const match = url?.match(/^\/api\/files\/([a-f0-9]{24})$/);
+  return match ? match[1] : null;
+}
+
+// Deletes the PDF of a topic: from MongoDB, or from disk for files uploaded before the move
+async function deleteTopicPdf(pdfUrl) {
+  if (!pdfUrl) return;
+  const fileId = fileIdFromUrl(pdfUrl);
+  if (fileId) {
+    await PdfFile.deleteOne({ _id: fileId });
+  } else {
+    await unlink(path.join(uploadsDir, path.basename(pdfUrl))).catch(() => {});
+  }
+}
+
 // No 0/O or 1/I, so the code is easy to copy by hand
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
 // For example "CYB-7K42": a prefix from the program name and 4 random characters
 function makeJoinCode(name) {
-  const prefix = name.replace(/[^a-z]/gi, '').slice(0, 3).toUpperCase() || 'PRG';
+  const prefix =
+    name
+      .replace(/[^a-z]/gi, '')
+      .slice(0, 3)
+      .toUpperCase() || 'PRG';
   const suffix = Array.from({ length: 4 }, () => CODE_CHARS[randomInt(CODE_CHARS.length)]).join('');
   return `${prefix}-${suffix}`;
 }
@@ -53,7 +76,6 @@ function badRequest(message) {
   error.status = 400;
   return error;
 }
-
 
 // Checks the fields of a program and returns them in a safe form
 function readDetails(body) {
@@ -78,7 +100,8 @@ function conflict(message) {
 // Every topic and skill needs a name. The message tells the teacher what to fix.
 function assertNames(topics) {
   topics.forEach((topic) => {
-    if (typeof topic?.name !== 'string' || !topic.name.trim()) throw badRequest('Every topic needs a name');
+    if (typeof topic?.name !== 'string' || !topic.name.trim())
+      throw badRequest('Every topic needs a name');
     (topic.skills ?? []).forEach((skill) => {
       if (typeof skill?.name !== 'string' || !skill.name.trim()) {
         throw badRequest(`Every skill in "${topic.name.trim()}" needs a name`);
@@ -158,7 +181,7 @@ async function assertNothingPracticed(programId, removedSkills) {
         program: programId,
         'answers.skillId': { $in: removedSkills.map((skill) => skill._id) },
       })
-    ).map(String)
+    ).map(String),
   );
   const blocked = removedSkills.filter((skill) => practiced.has(String(skill._id)));
   if (blocked.length === 0) return;
@@ -167,7 +190,7 @@ async function assertNothingPracticed(programId, removedSkills) {
   const what = first.topicRemoved ? `the topic "${first.topic.name}"` : `the skill "${first.name}"`;
   const more = others.length ? ` (and ${others.length} more)` : '';
   throw conflict(
-    `You cannot delete ${what}${more}, because students have already practiced it. You can rename it instead.`
+    `You cannot delete ${what}${more}, because students have already practiced it. You can rename it instead.`,
   );
 }
 
@@ -182,11 +205,7 @@ async function cleanUpRemoved(programId, removedTopics, removedSkills) {
       { skillId: { $in: removedSkills.map((skill) => skill._id) } },
     ],
   });
-  await Promise.all(
-    removedTopics
-      .filter((topic) => topic.pdfUrl)
-      .map((topic) => unlink(path.join(uploadsDir, path.basename(topic.pdfUrl))).catch(() => {}))
-  );
+  await Promise.all(removedTopics.map((topic) => deleteTopicPdf(topic.pdfUrl)));
 }
 
 // A program can be published only with a topic, a skill and a question
@@ -208,32 +227,49 @@ export async function updateProgram(req, res) {
   const program = req.program;
   const details = readDetails(req.body);
 
-  const findById = (list, id) => (id ? list.find((item) => String(item._id) === String(id)) : undefined);
+  const findById = (list, id) =>
+    id ? list.find((item) => String(item._id) === String(id)) : undefined;
 
   const kept = new Set(details.topics.map((topic) => String(topic?._id)));
-  const keptSkills = new Set(details.topics.flatMap((topic) => (topic?.skills ?? []).map((skill) => String(skill?._id))));
+  const keptSkills = new Set(
+    details.topics.flatMap((topic) => (topic?.skills ?? []).map((skill) => String(skill?._id))),
+  );
   const removedTopics = program.topics.filter((topic) => !kept.has(String(topic._id)));
   const removedSkills = program.topics.flatMap((topic) =>
     topic.skills
       .filter((skill) => !keptSkills.has(String(skill._id)))
-      .map((skill) => ({ _id: skill._id, name: skill.name, topic, topicRemoved: removedTopics.includes(topic) }))
+      .map((skill) => ({
+        _id: skill._id,
+        name: skill.name,
+        topic,
+        topicRemoved: removedTopics.includes(topic),
+      })),
   );
   await assertNothingPracticed(program._id, removedSkills);
 
   const topics = details.topics.map((incoming) => {
     const topic = findById(program.topics, incoming?._id);
-    if (incoming?._id && !topic) throw badRequest('One of the topics does not exist in this program');
+    if (incoming?._id && !topic)
+      throw badRequest('One of the topics does not exist in this program');
 
     const skillsIn = incoming?.skills ?? [];
     const skills = skillsIn.map((skillIn) => {
       const skill = findById(topic?.skills ?? [], skillIn?._id);
-      if (skillIn?._id && !skill) throw badRequest('One of the skills does not exist in this topic');
+      if (skillIn?._id && !skill)
+        throw badRequest('One of the skills does not exist in this topic');
       return skill ? { _id: skill._id, name: skillIn.name } : { name: skillIn?.name };
     });
 
     const text = typeof incoming?.text === 'string' ? incoming.text : topic?.text;
     return topic
-      ? { _id: topic._id, name: incoming.name, text, pdfUrl: topic.pdfUrl, pdfName: topic.pdfName, skills }
+      ? {
+          _id: topic._id,
+          name: incoming.name,
+          text,
+          pdfUrl: topic.pdfUrl,
+          pdfName: topic.pdfName,
+          skills,
+        }
       : { name: incoming?.name, text, skills };
   });
 
@@ -249,21 +285,28 @@ export async function updateProgram(req, res) {
   res.json(toResponse(program, await countQuestionsByTopic(program._id)));
 }
 
-// Saves the PDF of a topic: the file address and the original name
+// Saves the PDF of a topic in MongoDB, and keeps its address and original name in the topic
 export async function uploadTopicPdf(req, res) {
   const topic = req.program.topics.id(req.params.topicId);
-  if (!topic) {
-    await unlink(req.file.path).catch(() => {}); // nobody will use this file
-    return res.status(404).json({ message: 'Topic not found' });
-  }
+  if (!topic) return res.status(404).json({ message: 'Topic not found' });
 
-  const oldFile = topic.pdfUrl ? path.basename(topic.pdfUrl) : '';
-  topic.pdfUrl = `/uploads/${req.file.filename}`;
   // Multer reads the name as latin1, so a Hebrew file name has to be converted back
-  topic.pdfName = Buffer.from(req.file.originalname, 'latin1').toString('utf8');
+  const name = Buffer.from(req.file.originalname, 'latin1').toString('utf8');
+
+  const file = await PdfFile.create({
+    name,
+    contentType: 'application/pdf',
+    size: req.file.size,
+    data: req.file.buffer,
+  });
+
+  // A new upload always gets a new id (and address), so a cached old file is never shown
+  const oldUrl = topic.pdfUrl;
+  topic.pdfUrl = `/api/files/${file._id}`;
+  topic.pdfName = name;
   await req.program.save();
 
-  if (oldFile) await unlink(path.join(uploadsDir, oldFile)).catch(() => {});
+  await deleteTopicPdf(oldUrl);
   res.json({ pdfUrl: topic.pdfUrl, pdfName: topic.pdfName });
 }
 
@@ -275,8 +318,28 @@ export async function importQuestions(req, res) {
 
   const questions = parseQuestions(req.file.buffer, topic);
   await Question.insertMany(
-    questions.map((question) => ({ ...question, program: req.program._id, topicId: topic._id }))
+    questions.map((question) => ({ ...question, program: req.program._id, topicId: topic._id })),
   );
 
   res.status(201).json({ imported: questions.length });
+}
+
+// Deletes a program and everything that belongs to it:
+// its questions, results, AI chats and PDF files, and its place in every student's list.
+export async function deleteProgram(req, res) {
+  const program = req.program;
+  const pdfUrls = program.topics.map((topic) => topic.pdfUrl);
+
+  // The program first, so nobody can open or join it while the rest is cleaned up
+  await program.deleteOne();
+
+  await Promise.all([
+    Question.deleteMany({ program: program._id }),
+    Result.deleteMany({ program: program._id }),
+    Conversation.deleteMany({ program: program._id }),
+    User.updateMany({ programs: program._id }, { $pull: { programs: program._id } }),
+    ...pdfUrls.map((pdfUrl) => deleteTopicPdf(pdfUrl)),
+  ]);
+
+  res.json({ message: 'Program deleted' });
 }

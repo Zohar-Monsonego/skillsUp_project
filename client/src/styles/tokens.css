@@ -1,4 +1,4 @@
-/* Owner: Dev C (ג). Shared by everyone: agree with the team before changing a value.
+/* Owner: Dev C (×’). Shared by everyone: agree with the team before changing a value.
    The only file with color codes. Everywhere else: var(--color-...). */
 
 :root {
@@ -54,6 +54,8 @@
   --color-warning-border: #7a5524;
   --color-danger: #ff8fab;
   --color-danger-border: #6b2f4a;
+  --color-danger-bg: #1e0b18; /* a warning that something can't be undone */
+  --color-danger-solid: #c2365f; /* the button that really deletes */
 
   /* Gradients and shadow */
   --gradient-primary: linear-gradient(180deg, var(--color-primary), var(--color-primary-dark));

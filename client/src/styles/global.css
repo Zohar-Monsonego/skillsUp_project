@@ -145,6 +145,23 @@ th {
   padding: var(--space-4);
 }
 
+/* The floating AI assistant (components/AssistantWidget.jsx) */
+:root {
+  --assistant-width: 400px;
+}
+
+/* Room under the page, so its round button does not cover the last buttons of the page */
+body.has-assistant .page {
+  padding-bottom: 104px;
+}
+
+/* The docked chat stands at the side: the page gets narrower instead of being covered */
+@media (min-width: 1100px) {
+  body.assistant-docked {
+    padding-inline-end: var(--assistant-width);
+  }
+}
+
 /* ---------- Shared classes ---------- */
 
 /* Items one under the other */

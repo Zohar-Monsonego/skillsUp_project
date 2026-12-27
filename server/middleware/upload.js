@@ -1,20 +1,12 @@
 // Owner: Dev B (ב)
 
-import { randomUUID } from 'node:crypto';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import multer from 'multer';
 // The form field is called "file" in both uploads.
 
-// Saved in server/uploads under a name we choose, so two files never collide
-const uploadsDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'uploads');
-
+// Kept in memory: the controller saves the file in MongoDB (see models/PdfFile.js)
 const pdfUpload = multer({
-  storage: multer.diskStorage({
-    destination: uploadsDir,
-    filename: (req, file, cb) => cb(null, `${Date.now()}-${randomUUID()}.pdf`),
-  }),
-  limits: { fileSize: 10 * 1024 * 1024 },
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 5 * 1024 * 1024 }, // 5 MB, the free Atlas plan has 512 MB in all
   fileFilter: (req, file, cb) => {
     if (!file.originalname.toLowerCase().endsWith('.pdf')) {
       const error = new Error('Only .pdf files are allowed');
