@@ -1,20 +1,24 @@
 // AI chat inside one program, for the teacher and the student.
 // Usage: <ChatPanel programId={program._id} />
 // The suggestions and texts change by the role of the logged-in user.
+// Optional: fill (takes the size of its box, with no border), headerActions (more buttons in the
+// header), toolbar (a row under the header) and suggestions (instead of the default ones).
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Bot, RotateCcw, Send } from 'lucide-react';
+import { Bot, Check, Copy, Download, RotateCcw, Send } from 'lucide-react';
 import Button from './Button.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { clearChat, getChat, streamChatMessage } from '../api/chat.api.js';
-import { QUERY_KEYS, ROLES } from '../constants.js';
+import { OPTIONS_PER_QUESTION, QUERY_KEYS, ROLES } from '../constants.js';
 import styles from './ChatPanel.module.css';
 
 // Same limit as the server
 const MAX_MESSAGE_LENGTH = 2000;
 // From this number of messages left today, the panel shows how many are left
 const LOW_REMAINING = 10;
+// How long the check mark stays on the copy button
+const COPIED_MS = 2000;
 
 const TEXTS = {
   [ROLES.STUDENT]: {
@@ -30,14 +34,20 @@ const TEXTS = {
     title: 'AI Assistant',
     empty: 'Write questions, review material, or get ideas for teaching a topic.',
     suggestions: [
-      'Write 5 multiple-choice questions for the first topic',
+      'Write 5 questions for the first topic as an import file',
       'Suggest a short explanation for a hard topic',
       'What makes a good wrong option in a question?',
     ],
   },
 };
 
-export default function ChatPanel({ programId }) {
+export default function ChatPanel({
+  programId,
+  fill = false,
+  headerActions = null,
+  toolbar = null,
+  suggestions = null,
+}) {
   const { user } = useAuth();
   const texts = TEXTS[user?.role] ?? TEXTS[ROLES.STUDENT];
   const queryClient = useQueryClient();
@@ -129,22 +139,27 @@ export default function ChatPanel({ programId }) {
   const error = limitReached ? clearMutation.error : (sendError ?? clearMutation.error);
 
   return (
-    <section className={styles.panel} aria-label={texts.title}>
+    <section className={`${styles.panel} ${fill ? styles.fill : ''}`} aria-label={texts.title}>
       <header className={styles.header}>
         <div className={styles.title}>
           <Bot size={20} aria-hidden="true" />
           <h3>{texts.title}</h3>
         </div>
-        <Button
-          variant="icon"
-          aria-label="New chat"
-          title="New chat"
-          onClick={() => clearMutation.mutate()}
-          disabled={messages.length === 0 || clearMutation.isPending || sendMutation.isPending}
-        >
-          <RotateCcw size={20} aria-hidden="true" />
-        </Button>
+        <div className={styles.headerActions}>
+          <Button
+            variant="icon"
+            aria-label="New chat"
+            title="New chat"
+            onClick={() => clearMutation.mutate()}
+            disabled={messages.length === 0 || clearMutation.isPending || sendMutation.isPending}
+          >
+            <RotateCcw size={20} aria-hidden="true" />
+          </Button>
+          {headerActions}
+        </div>
       </header>
+
+      {toolbar && <div className={styles.toolbar}>{toolbar}</div>}
 
       <div ref={listRef} className={styles.messages} aria-live="polite">
         {renderMessages()}
@@ -202,7 +217,7 @@ export default function ChatPanel({ programId }) {
         <div className={styles.empty}>
           <p className="muted">{texts.empty}</p>
           <div className={styles.suggestions}>
-            {texts.suggestions.map((suggestion) => (
+            {(suggestions ?? texts.suggestions).map((suggestion) => (
               <button
                 key={suggestion}
                 type="button"
@@ -240,9 +255,109 @@ export default function ChatPanel({ programId }) {
 // streaming: the reply is still being written, so it ends with a blinking cursor
 function Message({ role, content, streaming = false }) {
   const roleClass = role === 'user' ? styles.user : styles.assistant;
+  // A reply that is a questions file gets a download button (only when it is finished)
+  const questions = useMemo(
+    () => (role === 'assistant' && !streaming ? readQuestionsFile(content) : null),
+    [role, streaming, content]
+  );
   return (
     <div dir="auto" className={`${styles.message} ${roleClass} ${streaming ? styles.streaming : ''}`}>
+      {/* Sticky, so the button stays in view while the start of a long message is scrolled away */}
+      {!streaming && (
+        <div className={styles.copyBar}>
+          <CopyMessageButton text={content} />
+        </div>
+      )}
       {content}
+      {questions && (
+        <div className={styles.messageActions}>
+          <button
+            type="button"
+            className={styles.downloadButton}
+            onClick={() => downloadQuestionsFile(questions)}
+          >
+            <Download size={16} aria-hidden="true" />
+            Download questions file ({questions.length})
+          </button>
+        </div>
+      )}
     </div>
+  );
+}
+
+// The questions in a reply, when the whole reply is a questions file for import
+// (the format the AI is told to write, in server/services/chatPrompts.js). Otherwise null.
+// The server checks the file again on import, also that each skill is in the topic.
+function readQuestionsFile(content) {
+  // Code fences around the JSON (```json ... ```) are not part of the file
+  const text = content
+    .trim()
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/\s*```$/, '');
+  if (!text.startsWith('[')) return null;
+
+  let list;
+  try {
+    list = JSON.parse(text);
+  } catch {
+    return null;
+  }
+
+  const isText = (value) => typeof value === 'string' && value.trim() !== '';
+  const isQuestion = (item) =>
+    item !== null &&
+    typeof item === 'object' &&
+    isText(item.question) &&
+    isText(item.skill) &&
+    Array.isArray(item.options) &&
+    item.options.length === OPTIONS_PER_QUESTION &&
+    item.options.every(isText) &&
+    Number.isInteger(item.correctAnswer) &&
+    item.correctAnswer >= 0 &&
+    item.correctAnswer < OPTIONS_PER_QUESTION;
+
+  return Array.isArray(list) && list.length > 0 && list.every(isQuestion) ? list : null;
+}
+
+// Saves the questions as questions.json, ready for "Import questions" in a topic
+function downloadQuestionsFile(questions) {
+  const blob = new Blob([JSON.stringify(questions, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'questions.json';
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
+function CopyMessageButton({ text }) {
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (!copied) return undefined;
+    const timer = setTimeout(() => setCopied(false), COPIED_MS);
+    return () => clearTimeout(timer);
+  }, [copied]);
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+    } catch {
+      // The browser blocked the clipboard. The text is still on the screen.
+    }
+  }
+
+  const label = copied ? 'Copied' : 'Copy message';
+  return (
+    <button
+      type="button"
+      className={styles.copyButton}
+      onClick={copy}
+      aria-label={label}
+      title={label}
+    >
+      {copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
+    </button>
   );
 }
