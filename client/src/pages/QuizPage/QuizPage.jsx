@@ -6,7 +6,7 @@ import { useParams, useSearchParams, useNavigate } from 'react-router';
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { startQuiz, submitQuiz } from '../../api/quizzes.api.js';
+import { startQuiz, submitQuiz, checkAnswer } from '../../api/quizzes.api.js';
 
 import { PATHS, QUIZ_TYPES, QUERY_KEYS } from '../../constants.js';
 import { useAssistant } from '../../context/AssistantContext.jsx';
@@ -15,8 +15,8 @@ import Question from './Question.jsx';
 import styles from './QuizPage.module.css';
 
 const QUIZ_TITLES = {
-  [QUIZ_TYPES.GENERAL]: 'General Quiz',
-  [QUIZ_TYPES.TOPIC]: 'Topic Quiz',
+  [QUIZ_TYPES.GENERAL]: 'Course Quiz',
+  [QUIZ_TYPES.TOPIC]: 'Topic Practice',
   [QUIZ_TYPES.FOCUSED]: 'Focused Practice',
 };
 
@@ -37,7 +37,9 @@ function readQuizTarget(searchParams) {
   if (hasTopic) {
     const topicId = searchParams.get('topic');
     if (!ID_PATTERN.test(topicId)) {
-      return { error: topicId ? 'This topic link is not valid.' : 'This link is missing the topic.' };
+      return {
+        error: topicId ? 'This topic link is not valid.' : 'This link is missing the topic.',
+      };
     }
     return { type: QUIZ_TYPES.TOPIC, topicId };
   }
@@ -45,7 +47,9 @@ function readQuizTarget(searchParams) {
   if (hasSkill) {
     const skillId = searchParams.get('skill');
     if (!ID_PATTERN.test(skillId)) {
-      return { error: skillId ? 'This skill link is not valid.' : 'This link is missing the skill.' };
+      return {
+        error: skillId ? 'This skill link is not valid.' : 'This link is missing the skill.',
+      };
     }
     return { type: QUIZ_TYPES.FOCUSED, skillId };
   }
@@ -91,6 +95,10 @@ function QuizSession({ programId, type, topicId, skillId, attempt, onPracticeAga
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answers, setAnswers] = useState({});
   const [result, setResult] = useState(null);
+  // Practice (a topic quiz): the student sees right away if each answer is right.
+  // { [questionId]: { isCorrect, correctAnswer } }, and the answer is locked once it is there.
+  const isPractice = type === QUIZ_TYPES.TOPIC;
+  const [feedback, setFeedback] = useState({});
 
   const submitLock = useRef(false);
 
@@ -106,7 +114,7 @@ function QuizSession({ programId, type, topicId, skillId, attempt, onPracticeAga
             'What should I practise next?',
           ],
         }
-      : null
+      : null,
   );
 
   // Load quiz questions
@@ -142,6 +150,23 @@ function QuizSession({ programId, type, topicId, skillId, attempt, onPracticeAga
 
     onError: () => {
       submitLock.current = false;
+    },
+  });
+
+  // Practice: checks one answer as soon as it is picked
+  const checkMutation = useMutation({
+    mutationFn: checkAnswer,
+    retry: false,
+    onSuccess: (data, { questionId }) => {
+      setFeedback((prev) => ({ ...prev, [questionId]: data }));
+    },
+    onError: (_error, { questionId }) => {
+      // Let the student pick again
+      setAnswers((prev) => {
+        const next = { ...prev };
+        delete next[questionId];
+        return next;
+      });
     },
   });
 
@@ -186,6 +211,16 @@ function QuizSession({ programId, type, topicId, skillId, attempt, onPracticeAga
 
   const selected = answers[currentQuestion._id];
 
+  const currentFeedback = feedback[currentQuestion._id];
+
+  const checking =
+    checkMutation.isPending && checkMutation.variables?.questionId === currentQuestion._id;
+
+  // In practice, the student moves on only after seeing whether the answer was right
+  const canGoOn = isPractice ? Boolean(currentFeedback) : selected !== undefined;
+
+  const allChecked = !isPractice || Object.keys(feedback).length === questions.length;
+
   const isLastQuestion = currentIndex === questions.length - 1;
 
   const answeredCount = Object.keys(answers).length;
@@ -196,6 +231,12 @@ function QuizSession({ programId, type, topicId, skillId, attempt, onPracticeAga
   function handleSelect(index) {
     if (submitLock.current) return;
 
+    // Practice: one try per question, then the answer is checked and locked
+    if (isPractice) {
+      if (currentFeedback || checking) return;
+      checkMutation.mutate({ programId, questionId: currentQuestion._id, selected: index });
+    }
+
     setAnswers((prev) => ({
       ...prev,
       [currentQuestion._id]: index,
@@ -205,7 +246,7 @@ function QuizSession({ programId, type, topicId, skillId, attempt, onPracticeAga
   // Navigate to next question
   function handleNext() {
     if (submitLock.current) return;
-    if (selected === undefined) return;
+    if (!canGoOn) return;
 
     if (!isLastQuestion) {
       setCurrentIndex((prev) => prev + 1);
@@ -225,6 +266,7 @@ function QuizSession({ programId, type, topicId, skillId, attempt, onPracticeAga
   function handleSubmit() {
     if (
       answeredCount !== questions.length ||
+      !allChecked ||
       submitLock.current ||
       submitMutation.isPending ||
       result
@@ -270,7 +312,23 @@ function QuizSession({ programId, type, topicId, skillId, attempt, onPracticeAga
         {answeredCount} / {questions.length} answered
       </p>
 
-      <Question question={currentQuestion} selected={selected} onSelect={handleSelect} />
+      {isPractice && (
+        <p className={styles.progressText}>Pick an answer to see right away if it is correct.</p>
+      )}
+
+      <Question
+        question={currentQuestion}
+        selected={selected}
+        onSelect={handleSelect}
+        feedback={isPractice ? currentFeedback : undefined}
+        checking={checking}
+      />
+
+      {checkMutation.isError && !currentFeedback && (
+        <p role="alert" className="message message-error">
+          {checkMutation.error.message}
+        </p>
+      )}
 
       {/* Submit error */}
       {submitMutation.isError && (
@@ -286,16 +344,17 @@ function QuizSession({ programId, type, topicId, skillId, attempt, onPracticeAga
 
         {isLastQuestion ? (
           <button
-            disabled={answeredCount !== questions.length || submitMutation.isPending}
+            disabled={answeredCount !== questions.length || !allChecked || submitMutation.isPending}
             onClick={handleSubmit}
           >
-            {submitMutation.isPending ? 'Submitting...' : 'Submit Quiz'}
+            {submitMutation.isPending
+              ? 'Submitting...'
+              : isPractice
+                ? 'Finish practice'
+                : 'Submit Quiz'}
           </button>
         ) : (
-          <button
-            disabled={selected === undefined || submitMutation.isPending}
-            onClick={handleNext}
-          >
+          <button disabled={!canGoOn || submitMutation.isPending} onClick={handleNext}>
             Next Question
           </button>
         )}

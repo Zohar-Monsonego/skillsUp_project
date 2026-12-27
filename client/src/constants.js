@@ -26,6 +26,7 @@ export const TOKEN_KEY = 'skillsup-token';
 
 // general = the whole course, topic = one topic, focused = one skill
 export const QUIZ_TYPES = { GENERAL: 'general', TOPIC: 'topic', FOCUSED: 'focused' };
+// A topic or focused practice: up to 10 questions. A course quiz: 60% of the questions, at least 10
 export const MAX_QUIZ_QUESTIONS = 10;
 export const OPTIONS_PER_QUESTION = 4;
 export const DEFAULT_TARGET_SCORE = 80;

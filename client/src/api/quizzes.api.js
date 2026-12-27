@@ -10,7 +10,6 @@
 // export const submitQuiz = ({ programId, type, answers }) =>
 //   request('/quizzes/submit', { method: 'POST', body: { programId, type, answers } });
 
-
 // Owner: Dev D (ד)
 
 import { request } from './client.js';
@@ -20,12 +19,19 @@ import { request } from './client.js';
 export const startQuiz = ({ programId, type, topicId, skillId }) =>
   request('/quizzes/start', {
     method: 'POST',
-    body: { programId, type, topicId, skillId }
+    body: { programId, type, topicId, skillId },
   });
 
 // answers: [{ questionId, selected }]
 export const submitQuiz = ({ programId, type, topicId, skillId, answers }) =>
   request('/quizzes/submit', {
     method: 'POST',
-    body: { programId, type, topicId, skillId, answers }
+    body: { programId, type, topicId, skillId, answers },
+  });
+
+// Practice mode: checks one answer right away -> { isCorrect, correctAnswer }. Saves nothing.
+export const checkAnswer = ({ programId, questionId, selected }) =>
+  request('/quizzes/check', {
+    method: 'POST',
+    body: { programId, questionId, selected },
   });

@@ -2,7 +2,7 @@
 
 import User from '../models/User.js';
 import Program from '../models/Program.js';
-import { SKILL_STATUS } from '../constants.js';
+import { SKILL_STATUS, QUIZ_TYPES } from '../constants.js';
 import Result from '../models/Result.js';
 import { calculateProgress, studentAverage } from '../services/progress.js';
 
@@ -69,8 +69,8 @@ export async function getDashboard(req, res) {
   //calculating the total average of the student of all its general tests
   const average = studentAverage(results);
 
-  //count the number of tests the student done
-  const quizzesCount = results.length;
+  //count only the quizzes on the whole course, not the practices
+  const quizzesCount = results.filter((result) => result.type === QUIZ_TYPES.GENERAL).length;
 
   //--- the part of the recommended topic to practice----
   //finding all the programs that has a recommended skill
