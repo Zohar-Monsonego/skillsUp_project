@@ -31,6 +31,9 @@ export default function Results({
         <h1>Your Results</h1>
       </header>
 
+      {/* Score on the left, numbers and skills on the right (one column on small screens) */}
+      <div className={styles.summary}>
+
       {/* Overall score */}
       <div className={styles.scoreSection}>
 
@@ -64,6 +67,8 @@ export default function Results({
         </p>
 
       </div>
+
+      <div className={styles.details}>
 
       {/* Statistics */}
       <div className={styles.stats}>
@@ -133,6 +138,9 @@ export default function Results({
         ))}
 
       </section>
+
+      </div>
+      </div>
 
       {/* Mistakes summary */}
      <MistakeReview mistakes={mistakes} />
