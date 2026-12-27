@@ -14,10 +14,13 @@ import { PATHS, QUERY_KEYS } from '../../constants.js';
 import StepDetails from './StepDetails.jsx';
 import StepTopics from './StepTopics.jsx';
 import StepContent from './StepContent.jsx';
+import StepQuestions from './StepQuestions.jsx';
 import ProgramSummary from './ProgramSummary.jsx';
 import styles from './ProgramBuilder.module.css';
 
-const STEPS = ['Details', 'Topics and skills', 'Content and questions'];
+const STEPS = ['Details', 'Topics and skills', 'Study material', 'Questions'];
+// Index of each step, for the code below
+const STEP = { DETAILS: 0, TOPICS: 1, MATERIAL: 2, QUESTIONS: 3 };
 
 const NEW_PROGRAM = {
   name: '',
@@ -88,6 +91,8 @@ function Builder({ initial, isEdit }) {
   const [programDetails, setProgramDetails] = useState(initial);
   const [step, setStep] = useState(0);
   const [formError, setFormError] = useState('');
+  // The open topic in the Questions step has changes that are not saved yet
+  const [questionsDirty, setQuestionsDirty] = useState(false);
   const navigate = useNavigate();
   const isFirst = step === 0;
   const isLast = step === STEPS.length - 1;
@@ -128,7 +133,7 @@ function Builder({ initial, isEdit }) {
     onSuccess: (saved) => {
       // The server's answer has the join code and the ids of topics and skills
       setProgramDetails(saved);
-      setStep(2);
+      setStep((current) => current + 1);
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.programs });
     },
   });
@@ -152,16 +157,22 @@ function Builder({ initial, isEdit }) {
     return '';
   };
 
-  // Leaving step 2 saves the program, because file uploads need topic ids
+  // Leaving the topics step saves the program, because file uploads and questions need topic ids.
+  // Leaving the study material saves it too, so the texts are not lost before publishing.
   const goNext = () => {
-    const error = step === 0 ? detailsError() : '';
+    const error = step === STEP.DETAILS ? detailsError() : '';
     setFormError(error);
     if (error) return;
-    if (step === 1) saveDraft.mutate(programDetails);
+    if (step === STEP.TOPICS || step === STEP.MATERIAL) saveDraft.mutate(programDetails);
     else setStep(step + 1);
   };
 
+  // Unsaved questions are lost when the Questions step is left
+  const leaveQuestions = () =>
+    !questionsDirty || window.confirm('Your changes to the questions are not saved. Discard them?');
+
   const goBack = () => {
+    if (step === STEP.QUESTIONS && !leaveQuestions()) return;
     setFormError('');
     saveDraft.reset();
     publish.reset();
@@ -196,12 +207,19 @@ function Builder({ initial, isEdit }) {
             {step === 1 && (
               <StepTopics details={programDetails} onDetailsChange={handleProgramDetailsChange} />
             )}
-            {isLast && (
+            {step === STEP.MATERIAL && (
               <StepContent details={programDetails} onDetailsChange={handleProgramDetailsChange} />
+            )}
+            {step === STEP.QUESTIONS && (
+              <StepQuestions
+                details={programDetails}
+                onDetailsChange={handleProgramDetailsChange}
+                onDirtyChange={setQuestionsDirty}
+              />
             )}
           </Card>
         </div>
-        {isLast && (
+        {step >= STEP.MATERIAL && (
           <aside className={styles.summary}>
             <Card highlight>
               <ProgramSummary details={programDetails} />
@@ -215,7 +233,7 @@ function Builder({ initial, isEdit }) {
           {formError}
         </p>
       )}
-      {saveDraft.isError && step === 1 && (
+      {saveDraft.isError && (step === STEP.TOPICS || step === STEP.MATERIAL) && (
         <p className="message message-error" role="alert">
           {saveDraft.error.message}
         </p>
@@ -232,7 +250,10 @@ function Builder({ initial, isEdit }) {
           {isFirst ? 'Back to home' : 'Back'}
         </Button>
         {isLast ? (
-          <Button onClick={() => publish.mutate()} disabled={publish.isPending}>
+          <Button
+            onClick={() => leaveQuestions() && publish.mutate()}
+            disabled={publish.isPending}
+          >
             <CheckCircle2 size={18} aria-hidden="true" />
             {publish.isPending ? 'Publishing...' : 'Save and publish'}
           </Button>

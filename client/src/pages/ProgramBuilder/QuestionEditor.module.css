@@ -1,0 +1,274 @@
+/* Owner: Dev B (ב) */
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+/* The question being edited stands out */
+.card:focus-within {
+  border-color: var(--color-border-active);
+}
+
+.cardInvalid,
+.cardInvalid:focus-within {
+  border-color: var(--color-danger);
+}
+
+.cardTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.number {
+  margin: 0;
+  font-size: var(--text-md);
+  color: var(--color-purple);
+}
+
+.cardControls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.controlLabel {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+
+/* Text | Code */
+.toggle {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  margin-inline-end: var(--space-1);
+  background: var(--color-input);
+  border: 1px solid var(--color-border-input);
+  border-radius: var(--radius-sm);
+}
+
+.toggle button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  background: transparent;
+  border: none;
+  border-radius: 7px;
+  color: var(--color-text-soft);
+  font-size: var(--text-sm);
+}
+
+.toggle .toggleOn {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.skill {
+  width: auto;
+  min-width: 150px;
+}
+
+/* ----- The code window ----- */
+
+.codeBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.codeHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.codeHead label {
+  margin-inline-end: auto;
+}
+
+.language {
+  width: auto;
+  min-height: 40px;
+}
+
+.codeInput {
+  font-family: var(--font-code);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  white-space: pre;
+  tab-size: 4;
+  overflow-x: auto;
+  background: #06050f;
+}
+
+/* ----- Answers ----- */
+
+.answers {
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.answers legend {
+  margin-bottom: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.answerGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-1);
+}
+
+/* Code answers are long: one per row */
+.oneColumn {
+  grid-template-columns: 1fr;
+}
+
+@media (max-width: 700px) {
+  .answerGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.answer {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 4px 4px 4px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.answerCorrect {
+  border-color: var(--color-success-border);
+  background: var(--color-success-bg);
+}
+
+.answer input[type="radio"] {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  accent-color: var(--color-turquoise);
+}
+
+.letter {
+  flex-shrink: 0;
+  width: 20px;
+  color: var(--color-purple);
+  font-weight: 600;
+}
+
+.codeToggle {
+  flex-shrink: 0;
+  width: var(--icon-button-size);
+  height: var(--icon-button-size);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  color: var(--color-text-muted);
+  font-family: var(--font-code);
+  font-size: 13px;
+}
+
+.codeToggle:hover {
+  border-color: var(--color-border-strong);
+}
+
+.codeToggleOn {
+  background: var(--color-active);
+  border-color: var(--color-border-active);
+  color: var(--color-text-accent);
+}
+
+/* ----- Top: count, status, Import JSON and Save ----- */
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.status {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.status strong {
+  color: var(--color-text);
+}
+
+.toolbarActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+/* "Import a JSON file instead of typing": what the file must look like */
+.help {
+  padding: var(--space-2);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.help summary {
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.help ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: var(--space-1) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.help li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.help li svg {
+  flex-shrink: 0;
+  color: var(--color-turquoise);
+}
+
+.example {
+  margin: 0;
+  padding: var(--space-2);
+  overflow-x: auto;
+  background: #06050f;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-code);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* ----- Bottom ----- */
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}

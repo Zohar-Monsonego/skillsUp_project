@@ -3,15 +3,8 @@
 //   <QuestionText question={question} as="h3" />
 //   <AnswerText text={question.options[i]} isCode={question.codeOptions?.[i]} />
 
+import { CODE_LANGUAGES } from '../constants.js';
 import styles from './QuestionText.module.css';
-
-const LANGUAGE_NAMES = {
-  python: 'Python',
-  javascript: 'JavaScript',
-  java: 'Java',
-  csharp: 'C#',
-  sql: 'SQL',
-};
 
 // Text with `inline code`: every second piece between backticks is code
 export function RichText({ text }) {
@@ -39,7 +32,7 @@ export function QuestionText({ question, as: Heading = 'h2' }) {
         <figure className={styles.code}>
           {question.language && (
             <figcaption className={styles.language}>
-              {LANGUAGE_NAMES[question.language] ?? question.language}
+              {CODE_LANGUAGES[question.language] ?? question.language}
             </figcaption>
           )}
           <pre>

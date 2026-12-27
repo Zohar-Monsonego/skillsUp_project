@@ -20,3 +20,13 @@ export const uploadPdf = (id, topicId, file) =>
   uploadTo(`/programs/${id}/topics/${topicId}/pdf`, file);
 export const importQuestions = (id, topicId, file) =>
   uploadTo(`/programs/${id}/topics/${topicId}/questions`, file);
+
+// The question editor. getTopicQuestions includes the correct answers (teacher only).
+export const getTopicQuestions = (id, topicId) =>
+  request(`/programs/${id}/topics/${topicId}/questions`);
+// questions: only the new ones (no _id) and the changed ones. deleted: ids. Answers with all of them.
+export const saveTopicQuestions = (id, topicId, { questions, deleted }) =>
+  request(`/programs/${id}/topics/${topicId}/questions`, {
+    method: 'PUT',
+    body: { questions, deleted },
+  });
