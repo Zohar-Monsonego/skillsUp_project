@@ -5,7 +5,36 @@ import Question from '../models/Question.js';
 import Result from '../models/Result.js';
 import User from '../models/User.js';
 
-import { OPTIONS_PER_QUESTION, MAX_QUIZ_QUESTIONS, QUIZ_TYPES } from '../constants.js';
+import {
+  OPTIONS_PER_QUESTION,
+  MAX_QUIZ_QUESTIONS,
+  GENERAL_QUIZ_SHARE,
+  MIN_GENERAL_QUIZ_QUESTIONS,
+  QUIZ_TYPES,
+} from '../constants.js';
+
+// The most answers a submit may carry. Every answer must still be a real question of the
+// program, with no question twice, so a course quiz can never send more than it has.
+const MAX_ANSWERS = 500;
+
+// How many questions a quiz gets, out of `available` that match it
+function quizSize(type, available) {
+  if (type === QUIZ_TYPES.GENERAL) {
+    const share = Math.round(available * GENERAL_QUIZ_SHARE);
+    return Math.min(available, Math.max(MIN_GENERAL_QUIZ_QUESTIONS, share));
+  }
+  return Math.min(available, MAX_QUIZ_QUESTIONS);
+}
+
+// Checks that the student is enrolled in the program. Returns an error to send, or null.
+async function enrollmentError(studentId, programId) {
+  const student = await User.findById(studentId);
+  if (!student) return { status: 401, message: 'Student not found' };
+  if (!student.programs.some((id) => id.equals(programId))) {
+    return { status: 403, message: 'Student is not enrolled in the program' };
+  }
+  return null;
+}
 
 const isMissing = (value) => value === undefined || value === null;
 
@@ -48,7 +77,9 @@ function targetInProgram(program, target) {
     return program.topics.some((topic) => topic._id.equals(target.id));
   }
   if (target.field === 'skillId') {
-    return program.topics.some((topic) => topic.skills.some((skill) => skill._id.equals(target.id)));
+    return program.topics.some((topic) =>
+      topic.skills.some((skill) => skill._id.equals(target.id)),
+    );
   }
   return true;
 }
@@ -175,8 +206,9 @@ export async function startQuiz(req, res, next) {
       });
     }
 
-    // Up to 10 random questions, spread over the skills
-    const questions = pickAcrossSkills(pool, MAX_QUIZ_QUESTIONS);
+    // Random questions, spread over the skills: 60% of the course for a general quiz,
+    // up to 10 for a topic or a skill
+    const questions = pickAcrossSkills(pool, quizSize(type, pool.length));
 
     // Return questions to client
     return res.status(200).json({
@@ -219,7 +251,7 @@ export async function submitQuiz(req, res, next) {
       });
     }
 
-    if (!Array.isArray(answers) || answers.length === 0 || answers.length > MAX_QUIZ_QUESTIONS) {
+    if (!Array.isArray(answers) || answers.length === 0 || answers.length > MAX_ANSWERS) {
       return res.status(400).json({
         message: 'Invalid answers array',
       });
@@ -298,8 +330,7 @@ export async function submitQuiz(req, res, next) {
     }
 
     // Every question must belong to the quiz's topic (topic) or skill (focused)
-    const allInTarget =
-      !target.field || questions.every((q) => q[target.field].equals(target.id));
+    const allInTarget = !target.field || questions.every((q) => q[target.field].equals(target.id));
 
     if (!allInTarget) {
       return res.status(400).json({
@@ -328,43 +359,43 @@ export async function submitQuiz(req, res, next) {
     const correctCount = checkedAnswers.filter((a) => a.isCorrect).length;
     const score = Math.round((correctCount / totalQuestions) * 100);
 
-   // Step 7: Calculate skill results
+    // Step 7: Calculate skill results
 
-const skillNames = new Map();
+    const skillNames = new Map();
 
-for (const topic of program.topics) {
-  for (const skill of topic.skills) {
-    skillNames.set(skill._id.toString(), skill.name);
-  }
-}
+    for (const topic of program.topics) {
+      for (const skill of topic.skills) {
+        skillNames.set(skill._id.toString(), skill.name);
+      }
+    }
 
-const skillMap = new Map();
+    const skillMap = new Map();
 
-for (const answer of checkedAnswers) {
-  const skillId = answer.skillId.toString();
+    for (const answer of checkedAnswers) {
+      const skillId = answer.skillId.toString();
 
-  if (!skillMap.has(skillId)) {
-    skillMap.set(skillId, {
-      skillId,
-      skillName: skillNames.get(skillId) || 'Unknown skill',
-      total: 0,
-      correct: 0,
-    });
-  }
+      if (!skillMap.has(skillId)) {
+        skillMap.set(skillId, {
+          skillId,
+          skillName: skillNames.get(skillId) || 'Unknown skill',
+          total: 0,
+          correct: 0,
+        });
+      }
 
-  const skill = skillMap.get(skillId);
+      const skill = skillMap.get(skillId);
 
-  skill.total++;
+      skill.total++;
 
-  if (answer.isCorrect) {
-    skill.correct++;
-  }
-}
+      if (answer.isCorrect) {
+        skill.correct++;
+      }
+    }
 
-const skills = Array.from(skillMap.values()).map((skill) => ({
-  ...skill,
-  score: Math.round((skill.correct / skill.total) * 100),
-}));
+    const skills = Array.from(skillMap.values()).map((skill) => ({
+      ...skill,
+      score: Math.round((skill.correct / skill.total) * 100),
+    }));
     // Step 8: Save result
 
     const result = await Result.create({
@@ -401,6 +432,45 @@ const skills = Array.from(skillMap.values()).map((skill) => ({
       correctCount,
       skills,
       mistakes,
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+// POST /api/quizzes/check - practice mode (a topic quiz): checks one answer right away,
+// so the student sees at once if it is right and which answer is. Saves nothing:
+// the whole practice is saved at the end, with submit, like every quiz.
+export async function checkAnswer(req, res, next) {
+  try {
+    const { programId, questionId, selected } = req.body || {};
+
+    if (!mongoose.isObjectIdOrHexString(programId)) {
+      return res.status(400).json({ message: 'Invalid program ID' });
+    }
+    if (!mongoose.isObjectIdOrHexString(questionId)) {
+      return res.status(400).json({ message: 'Invalid question ID' });
+    }
+    if (!Number.isInteger(selected) || selected < 0 || selected >= OPTIONS_PER_QUESTION) {
+      return res.status(400).json({ message: 'Invalid answer' });
+    }
+
+    const notEnrolled = await enrollmentError(req.user.id, programId);
+    if (notEnrolled) {
+      return res.status(notEnrolled.status).json({ message: notEnrolled.message });
+    }
+
+    const question = await Question.findOne({ _id: questionId, program: programId })
+      .select('correctAnswer')
+      .lean();
+
+    if (!question) {
+      return res.status(404).json({ message: 'Question not found in program' });
+    }
+
+    return res.status(200).json({
+      isCorrect: selected === question.correctAnswer,
+      correctAnswer: question.correctAnswer,
     });
   } catch (error) {
     next(error);

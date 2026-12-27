@@ -43,12 +43,77 @@
   border-color: #a78bfa;
 }
 
-.option span {
+.option > span:first-child {
   color: #a78bfa;
   font-weight: bold;
+}
+
+.optionText {
+  flex: 1;
 }
 
 .selected {
   background: #30224c;
   border-color: #a78bfa;
+}
+
+/* ----- Practice: what the student sees right after picking an answer ----- */
+
+.option:disabled {
+  cursor: default;
+}
+
+.option:disabled:hover {
+  border-color: #383848;
+}
+
+.correct,
+.correct:disabled:hover {
+  background: var(--color-success-bg);
+  border-color: var(--color-success);
+}
+
+.wrong,
+.wrong:disabled:hover {
+  background: var(--color-danger-bg);
+  border-color: var(--color-danger);
+}
+
+.faded {
+  opacity: 0.55;
+}
+
+.mark {
+  flex-shrink: 0;
+}
+
+.correct .mark {
+  color: var(--color-success);
+}
+
+.wrong .mark {
+  color: var(--color-danger);
+}
+
+.feedback {
+  margin: 20px 0 0;
+  padding: 14px 18px;
+  border: 1px solid;
+  border-radius: 10px;
+}
+
+.feedbackRight {
+  background: var(--color-success-bg);
+  border-color: var(--color-success-border);
+  color: var(--color-success);
+}
+
+.feedbackWrong {
+  background: var(--color-danger-bg);
+  border-color: var(--color-danger-border);
+  color: var(--color-danger);
+}
+
+.feedback strong {
+  color: var(--color-text);
 }
