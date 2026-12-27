@@ -5,7 +5,12 @@ export const ROLES = { TEACHER: 'teacher', STUDENT: 'student' };
 
 // general = the whole course, topic = one topic, focused = one skill
 export const QUIZ_TYPES = { GENERAL: 'general', TOPIC: 'topic', FOCUSED: 'focused' };
+// A topic or focused practice: up to 10 questions
 export const MAX_QUIZ_QUESTIONS = 10;
+// A quiz on the whole course: 60% of the course's questions, at least 10
+// (or all of them, when the course has fewer than 10)
+export const GENERAL_QUIZ_SHARE = 0.6;
+export const MIN_GENERAL_QUIZ_QUESTIONS = 10;
 export const OPTIONS_PER_QUESTION = 4;
 
 export const DEFAULT_TARGET_SCORE = 80;
