@@ -1,12 +1,14 @@
 // AI chat for the teacher and the student, always inside one program.
 
+import mongoose from 'mongoose';
 import Program from '../models/Program.js';
+import Question from '../models/Question.js';
 import User from '../models/User.js';
 import Conversation from '../models/Conversation.js';
 import Result from '../models/Result.js';
-import { ROLES } from '../constants.js';
+import { OPTIONS_PER_QUESTION, ROLES } from '../constants.js';
 import { streamChat } from '../services/ai.js';
-import { buildSystemPrompt } from '../services/chatPrompts.js';
+import { buildMistakePrompt, buildSystemPrompt } from '../services/chatPrompts.js';
 import { calculateProgress } from '../services/progress.js';
 import { getRemaining, refundMessage, countMessage } from '../services/chatLimit.js';
 
@@ -87,6 +89,16 @@ export async function sendMessage(req, res) {
 
   const progress = await loadStudentProgress(req, program);
 
+  await streamAndSave(req, res, conversation, {
+    system: buildSystemPrompt(req.user.role, program, progress),
+    messages: [...history, { role: 'user', content }],
+    userMessage: content,
+  });
+}
+
+// Sends the AI reply as Server-Sent Events (see sendMessage) and saves it in the conversation,
+// after userMessage. Counts one message of the daily limit, and gives it back if nothing was written.
+async function streamAndSave(req, res, conversation, { system, messages, userMessage }) {
   // The user closed the page or the chat: stop OpenAI, so we do not pay for text nobody reads
   const abort = new AbortController();
   res.on('close', () => {
@@ -97,11 +109,7 @@ export async function sendMessage(req, res) {
   const remaining = await countMessage(req.user.id);
   let pieces;
   try {
-    pieces = await streamChat({
-      system: buildSystemPrompt(req.user.role, program, progress),
-      messages: [...history, { role: 'user', content }],
-      signal: abort.signal,
-    });
+    pieces = await streamChat({ system, messages, signal: abort.signal });
   } catch (err) {
     await refundMessage(req.user.id);
     throw err;
@@ -135,7 +143,7 @@ export async function sendMessage(req, res) {
   }
 
   // Even a reply that stopped in the middle is saved, so the chat shows what the user saw
-  conversation.messages.push({ role: 'user', content }, { role: 'assistant', content: reply });
+  conversation.messages.push({ role: 'user', content: userMessage }, { role: 'assistant', content: reply });
   if (conversation.messages.length > HISTORY_STORED) {
     conversation.messages = conversation.messages.slice(-HISTORY_STORED);
   }
@@ -148,6 +156,48 @@ export async function sendMessage(req, res) {
     sendEvent(res, 'done', { reply: toClient(conversation.messages.at(-1)), remaining });
   }
   res.end();
+}
+
+// POST /api/chat/:programId/explain   body: { questionId, selected }
+// "Why was I wrong?": the AI explains one wrong answer. Students only.
+// Answers with the same Server-Sent Events as sendMessage.
+// The question, the correct answer and the topic come from the database, not from the client.
+// Allowed only for an answer the student already sent and saw checked (a Result has it),
+// so this cannot be used to get the correct answer of a question before answering it.
+// The question and the explanation are saved in the program chat, so the student can ask more there.
+export async function explainMistake(req, res) {
+  if (req.user.role !== ROLES.STUDENT) throw fail(403, 'Only students can ask about their mistakes');
+
+  const { questionId, selected } = req.body ?? {};
+  if (!mongoose.isValidObjectId(questionId)) throw fail(400, 'The question is not valid');
+  if (!Number.isInteger(selected) || selected < 0 || selected >= OPTIONS_PER_QUESTION) {
+    throw fail(400, 'The answer is not valid');
+  }
+
+  const program = await loadProgram(req);
+  const question = await Question.findOne({ _id: questionId, program: program._id });
+  if (!question) throw fail(404, 'Question not found');
+  if (selected === question.correctAnswer) throw fail(400, 'This answer is correct');
+
+  const answered = await Result.exists({
+    student: req.user.id,
+    program: program._id,
+    answers: { $elemMatch: { question: question._id, selected } },
+  });
+  if (!answered) throw fail(403, 'You can ask about a question only after you answer it');
+
+  const conversation =
+    (await Conversation.findOne({ user: req.user.id, program: program._id })) ??
+    new Conversation({ user: req.user.id, program: program._id, messages: [] });
+
+  // What the chat shows as the student's message
+  const userMessage = `Why is my answer wrong?\n\n${question.question}\nMy answer: ${question.options[selected]}\nCorrect answer: ${question.options[question.correctAnswer]}`;
+
+  await streamAndSave(req, res, conversation, {
+    system: buildMistakePrompt(program, question, selected),
+    messages: [{ role: 'user', content: userMessage }],
+    userMessage,
+  });
 }
 
 // DELETE /api/chat/:programId   starts a new chat

@@ -25,5 +25,26 @@ export async function streamChatMessage(programId, message, { onText, signal } =
   return result;
 }
 
+// Students only: the AI explains why an answer the student already sent is wrong.
+// Works like streamChatMessage. The question and the explanation are added to the program chat.
+// Resolves with { reply, remaining }.
+export async function streamMistakeExplanation(programId, { questionId, selected }, { onText, signal } = {}) {
+  let result = null;
+
+  await streamRequest(`/chat/${programId}/explain`, {
+    method: 'POST',
+    body: { questionId, selected },
+    signal,
+    onEvent: (event, data) => {
+      if (event === 'text') onText?.(data.text);
+      else if (event === 'done') result = data;
+      else if (event === 'error') throw new Error(data.message);
+    },
+  });
+
+  if (!result) throw new Error('The answer stopped in the middle, please try again');
+  return result;
+}
+
 // Deletes the conversation, to start a new one
 export const clearChat = (programId) => request(`/chat/${programId}`, { method: 'DELETE' });

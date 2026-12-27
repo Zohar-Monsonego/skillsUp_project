@@ -169,6 +169,7 @@ function QuizSession({ programId, type, topicId, skillId, attempt, onPracticeAga
       <main className="page">
         <Results
           result={result}
+          programId={programId}
           onBack={() => navigate(PATHS.student)}
           onPracticeAgain={onPracticeAgain}
         />

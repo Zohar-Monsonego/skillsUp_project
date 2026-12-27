@@ -118,6 +118,39 @@ function describeProgress(progress, targetScore) {
 
 const formatScore = (score) => (score === null ? 'not tested' : `${score}%`);
 
+const letter = (index) => String.fromCharCode(65 + index);
+
+// For "Why was I wrong?": one question the student already answered, and the wrong choice.
+// Only the study text of the question's topic is sent, so the explanation stays on it.
+export function buildMistakePrompt(program, question, selected) {
+  const topic = program.topics.find((item) => item._id.equals(question.topicId));
+  const skill = topic?.skills.find((item) => item._id.equals(question.skillId));
+  const text = (topic?.text || '').slice(0, MAX_TOPIC_TEXT) || '(No study text for this topic.)';
+  const options = question.options.map((option, index) => `${letter(index)}. ${option}`).join('\n');
+
+  return `You are a friendly, patient tutor on the skillsUp practice platform.
+The student answered a multiple-choice question and chose a wrong answer. The student has already seen the correct answer.
+Explain why the chosen answer is wrong and why the correct answer is right.
+- Start with what was probably the mistake in the student's thinking, without judging.
+- Then explain the idea behind the correct answer, in simple words, with a short example if it helps.
+- End with one short tip for remembering it next time.
+- At most 150 words.${SHARED}
+
+## The question
+Program: ${program.name}
+Topic: ${topic?.name ?? 'unknown'}
+Skill: ${skill?.name ?? 'unknown'}
+
+${question.question}
+${options}
+
+The student chose: ${letter(selected)}. ${question.options[selected]}
+The correct answer: ${letter(question.correctAnswer)}. ${question.options[question.correctAnswer]}
+
+## Study text of the topic
+${text}`;
+}
+
 // progress is optional: only the student chat gets it
 export function buildSystemPrompt(role, program, progress) {
   const intro = role === ROLES.TEACHER ? TEACHER : STUDENT;

@@ -1,9 +1,10 @@
 // Owner: Dev D
 
 import { useState } from 'react';
+import ExplainMistake from '../../components/ExplainMistake.jsx';
 import styles from './MistakeReview.module.css';
 
-export default function MistakeReview({ mistakes }) {
+export default function MistakeReview({ mistakes, programId }) {
   const [isOpen, setIsOpen] = useState(false);
 
   if (mistakes.length === 0) {
@@ -91,6 +92,12 @@ export default function MistakeReview({ mistakes }) {
                 })}
 
               </div>
+
+              <ExplainMistake
+                programId={programId}
+                questionId={mistake.questionId}
+                selected={mistake.selected}
+              />
 
             </article>
           ))}
