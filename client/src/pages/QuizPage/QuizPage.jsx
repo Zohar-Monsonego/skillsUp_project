@@ -323,6 +323,7 @@ function QuizSession({ programId, type, topicId, skillId, attempt, onPracticeAga
         onSelect={handleSelect}
         feedback={isPractice ? currentFeedback : undefined}
         checking={checking}
+        programId={programId}
       />
 
       {checkMutation.isError && !currentFeedback && (

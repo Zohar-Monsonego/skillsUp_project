@@ -162,8 +162,8 @@ async function streamAndSave(req, res, conversation, { system, messages, userMes
 // "Why was I wrong?": the AI explains one wrong answer. Students only.
 // Answers with the same Server-Sent Events as sendMessage.
 // The question, the correct answer and the topic come from the database, not from the client.
-// Allowed only for an answer the student already sent and saw checked (a Result has it),
-// so this cannot be used to get the correct answer of a question before answering it.
+// Works during practice too, right after POST /api/quizzes/check, which saves nothing.
+// So, like check, it needs only a student of the program and a question of the program.
 // The question and the explanation are saved in the program chat, so the student can ask more there.
 export async function explainMistake(req, res) {
   if (req.user.role !== ROLES.STUDENT) throw fail(403, 'Only students can ask about their mistakes');
@@ -178,13 +178,6 @@ export async function explainMistake(req, res) {
   const question = await Question.findOne({ _id: questionId, program: program._id });
   if (!question) throw fail(404, 'Question not found');
   if (selected === question.correctAnswer) throw fail(400, 'This answer is correct');
-
-  const answered = await Result.exists({
-    student: req.user.id,
-    program: program._id,
-    answers: { $elemMatch: { question: question._id, selected } },
-  });
-  if (!answered) throw fail(403, 'You can ask about a question only after you answer it');
 
   const conversation =
     (await Conversation.findOne({ user: req.user.id, program: program._id })) ??

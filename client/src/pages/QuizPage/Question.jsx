@@ -1,12 +1,21 @@
 // Owner: Dev D (ד)
 
 import { Check, X } from 'lucide-react';
+import ExplainMistake from '../../components/ExplainMistake.jsx';
 import styles from './Question.module.css';
 
 // feedback (practice only): { isCorrect, correctAnswer } once the answer was checked.
 // Then the answers are locked: the right one is green, a wrong pick is red.
 // checking: the answer was sent and the result is not back yet.
-export default function Question({ question, selected, onSelect, feedback, checking = false }) {
+// programId: with feedback on a wrong answer, a "Why was I wrong?" button asks the AI.
+export default function Question({
+  question,
+  selected,
+  onSelect,
+  feedback,
+  checking = false,
+  programId,
+}) {
   const locked = Boolean(feedback) || checking;
 
   function optionClass(index) {
@@ -66,6 +75,15 @@ export default function Question({ question, selected, onSelect, feedback, check
           </p>
         )}
       </div>
+
+      {feedback && !feedback.isCorrect && programId && (
+        <ExplainMistake
+          key={question._id}
+          programId={programId}
+          questionId={question._id}
+          selected={selected}
+        />
+      )}
     </section>
   );
 }
