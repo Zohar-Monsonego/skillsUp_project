@@ -68,22 +68,24 @@ export default function StudentDashboard() {
 
         {data && <SummaryCards summary={data.summary} recommended={data.recommended} />}
         <h2>My courses</h2>
-        <div className="grid">
-          {isPending && <p className="muted">Loading...</p>}
-          {error && <p className="message message-error">{error.message}</p>}
+        {isPending && <p className="muted">Loading...</p>}
+        {error && <p className="message message-error">{error.message}</p>}
 
-          {data && data.programs.length === 0 && (
-            <EmptyState
-              title="No courses yet"
-              text="Use the Join course button above to add one with your teacher's code"
-            />
-          )}
+        {data && data.programs.length === 0 && (
+          <EmptyState
+            title="No courses yet"
+            text="Use the Join course button above to add one with your teacher's code"
+          />
+        )}
 
-          {data &&
-            data.programs.map((program) => {
-              return <CourseCard key={program._id} program={program} />;
-            })}
-        </div>
+        {/* Three cards fit in a row. A fourth one and on: scroll sideways, the cards keep their size */}
+        {data && data.programs.length > 0 && (
+          <div className={styles.courses} tabIndex={0} role="region" aria-label="My courses">
+            {data.programs.map((program) => (
+              <CourseCard key={program._id} program={program} />
+            ))}
+          </div>
+        )}
 
         {data && <SkillProgress programs={data.programs} />}
       </>
