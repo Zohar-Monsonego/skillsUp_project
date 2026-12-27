@@ -1,10 +1,32 @@
 /* Owner: Dev D (ד) */
 
 .root {
-  max-width: 800px;
+  width: 100%;
+  max-width: 1240px;
   margin: 0 auto;
   padding: 32px 20px;
   color: #f5f3ff;
+}
+
+/* Score | stats + skills, side by side on wide screens */
+.summary {
+  display: grid;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+
+@media (min-width: 1000px) {
+  .summary {
+    grid-template-columns: minmax(300px, 360px) 1fr;
+    align-items: stretch;
+  }
 }
 
 .header {
@@ -28,9 +50,13 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   text-align: center;
   gap: 12px;
-  margin-bottom: 30px;
+  padding: 32px 24px;
+  background: #15141e;
+  border: 1px solid #302b3d;
+  border-radius: 16px;
 }
 
 .scoreSection h2,
@@ -76,7 +102,6 @@
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 14px;
-  margin-bottom: 28px;
 }
 
 .statCard {
@@ -108,11 +133,30 @@
 }
 
 .skillsSection {
+  flex: 1;
   background: #15141e;
   border: 1px solid #302b3d;
   border-radius: 16px;
   padding: 24px;
-  margin-bottom: 24px;
+}
+
+/* Skills in two columns when there is room */
+@media (min-width: 1200px) {
+  .skillsSection {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 32px;
+    align-content: start;
+  }
+
+  .skillsSection h2 {
+    grid-column: 1 / -1;
+  }
+
+  .skill,
+  .skill:last-child {
+    margin-bottom: 20px;
+  }
 }
 
 .skillsSection h2 {
@@ -171,6 +215,8 @@
 .actions {
   display: flex;
   gap: 14px;
+  max-width: 720px;
+  margin: 0 auto;
 }
 
 .actions button {
