@@ -415,8 +415,11 @@ export async function submitQuiz(req, res, next) {
         return {
           questionId: question._id,
           question: question.question,
+          code: question.code,
+          language: question.language,
           skillId: question.skillId,
           options: question.options,
+          codeOptions: question.codeOptions,
           selected: answer.selected,
           correctAnswer: question.correctAnswer,
         };

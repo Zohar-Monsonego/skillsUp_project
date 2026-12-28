@@ -1,9 +1,11 @@
 // Owner: Dev D
 
 import { useState } from 'react';
+import ExplainMistake from '../../components/ExplainMistake.jsx';
+import { AnswerText, QuestionText, hasCodeOptions } from '../../components/QuestionText.jsx';
 import styles from './MistakeReview.module.css';
 
-export default function MistakeReview({ mistakes }) {
+export default function MistakeReview({ mistakes, programId }) {
   const [isOpen, setIsOpen] = useState(false);
 
   if (mistakes.length === 0) {
@@ -49,9 +51,11 @@ export default function MistakeReview({ mistakes }) {
                 MISTAKE {index + 1}
               </p>
 
-              <h3>{mistake.question}</h3>
+              <QuestionText question={mistake} as="h3" />
 
-              <div className={styles.options}>
+              <div
+                className={`${styles.options} ${hasCodeOptions(mistake) ? styles.codeOptions : ''}`}
+              >
 
                 {mistake.options.map((option, optionIndex) => {
 
@@ -73,9 +77,12 @@ export default function MistakeReview({ mistakes }) {
                       `}
                     >
 
-                      <span>
-                        {String.fromCharCode(65 + optionIndex)}.
-                        {' '}{option}
+                      <span className={styles.optionLabel}>
+                        <span>{String.fromCharCode(65 + optionIndex)}.</span>
+                        <AnswerText
+                          text={option}
+                          isCode={Boolean(mistake.codeOptions?.[optionIndex])}
+                        />
                       </span>
 
                       {isCorrect && (
@@ -91,6 +98,12 @@ export default function MistakeReview({ mistakes }) {
                 })}
 
               </div>
+
+              <ExplainMistake
+                programId={programId}
+                questionId={mistake.questionId}
+                selected={mistake.selected}
+              />
 
             </article>
           ))}

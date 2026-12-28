@@ -10,7 +10,8 @@ import Program from '../models/Program.js';
 import Question from '../models/Question.js';
 import Result from '../models/Result.js';
 import User from '../models/User.js';
-import { parseQuestions } from '../services/questionImport.js';
+import mongoose from 'mongoose';
+import { parseQuestions, validateQuestion } from '../services/questionImport.js';
 
 // The logged-in teacher's programs, with their counts
 export async function listPrograms(req, res) {
@@ -322,6 +323,88 @@ export async function importQuestions(req, res) {
   );
 
   res.status(201).json({ imported: questions.length });
+}
+
+// ----- The question editor (client: ProgramBuilder/QuestionEditor.jsx) -----
+
+// The fields that are only stored when used (see validateQuestion)
+const OPTIONAL_FIELDS = ['code', 'language', 'codeOptions'];
+
+// A question as the editor reads and sends it: the skill by name, like in a questions file
+function toEditorQuestion(question, topic) {
+  const skill = topic.skills.find((item) => item._id.equals(question.skillId));
+  return {
+    _id: question._id,
+    skill: skill?.name ?? '',
+    question: question.question,
+    code: question.code ?? '',
+    language: question.language ?? null,
+    options: question.options,
+    codeOptions: question.codeOptions ?? null,
+    correctAnswer: question.correctAnswer,
+  };
+}
+
+async function topicQuestions(program, topic) {
+  const questions = await Question.find({ program: program._id, topicId: topic._id })
+    .sort({ _id: 1 }) // the order they were added
+    .lean();
+  return questions.map((question) => toEditorQuestion(question, topic));
+}
+
+// GET /api/programs/:id/topics/:topicId/questions - every question of the topic, with its answer
+export async function listTopicQuestions(req, res) {
+  const topic = req.program.topics.id(req.params.topicId);
+  if (!topic) return res.status(404).json({ message: 'Topic not found' });
+  res.json(await topicQuestions(req.program, topic));
+}
+
+// PUT /api/programs/:id/topics/:topicId/questions
+// body: { questions: [...], deleted: [ids] }. questions holds only the new questions (no _id)
+// and the changed ones (with their _id). Like the import: one invalid question -> nothing is saved.
+// Answers with the topic's questions after the save.
+export async function saveTopicQuestions(req, res) {
+  const topic = req.program.topics.id(req.params.topicId);
+  if (!topic) return res.status(404).json({ message: 'Topic not found' });
+
+  const { questions = [], deleted = [] } = req.body ?? {};
+  if (!Array.isArray(questions) || !Array.isArray(deleted)) {
+    throw badRequest('questions and deleted must be lists');
+  }
+
+  // Every id must be a question of this topic, and appear only once
+  const ids = [...questions.filter((item) => item?._id).map((item) => item._id), ...deleted];
+  if (!ids.every((id) => mongoose.isObjectIdOrHexString(id))) throw badRequest('Invalid question id');
+  if (new Set(ids.map(String)).size !== ids.length) throw badRequest('A question appears twice');
+
+  // All are checked before anything is written. The label is the question's number in the editor.
+  const checked = questions.map((item) => ({
+    _id: item?._id,
+    data: validateQuestion(item, topic, `Question ${item?.number ?? ''}`.trim()),
+  }));
+
+  const scope = { program: req.program._id, topicId: topic._id };
+  if (ids.length > 0) {
+    const found = await Question.countDocuments({ ...scope, _id: { $in: ids } });
+    if (found !== ids.length) throw badRequest('Some questions are not in this topic');
+  }
+
+  const operations = checked.map(({ _id, data }) => {
+    if (!_id) return { insertOne: { document: { ...data, ...scope } } };
+    // A field the question no longer uses (code removed, answers back to text) is removed
+    const unset = Object.fromEntries(
+      OPTIONAL_FIELDS.filter((field) => !(field in data)).map((field) => [field, '']),
+    );
+    const update = { $set: data };
+    if (Object.keys(unset).length > 0) update.$unset = unset;
+    return { updateOne: { filter: { ...scope, _id }, update } };
+  });
+  if (deleted.length > 0) {
+    operations.push({ deleteMany: { filter: { ...scope, _id: { $in: deleted } } } });
+  }
+  if (operations.length > 0) await Question.bulkWrite(operations);
+
+  res.json(await topicQuestions(req.program, topic));
 }
 
 // Deletes a program and everything that belongs to it:

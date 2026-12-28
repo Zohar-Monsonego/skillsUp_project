@@ -1,0 +1,62 @@
+.text {
+  /* The question may hold line breaks */
+  white-space: pre-wrap;
+}
+
+.inline {
+  font-family: ui-monospace, 'JetBrains Mono', Consolas, monospace;
+  font-size: 0.88em;
+  background: #2a2240;
+  color: #e9d5ff;
+  padding: 0.1em 0.4em;
+  border-radius: 6px;
+}
+
+.code {
+  margin: 0 0 24px;
+  border: 1px solid #2f2a3d;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #0d0b14;
+}
+
+.language {
+  padding: 8px 16px;
+  background: #1a1526;
+  color: #b8b2c8;
+  font-size: 12px;
+  font-family: ui-monospace, 'JetBrains Mono', Consolas, monospace;
+}
+
+.code pre {
+  margin: 0;
+  padding: 16px;
+  overflow-x: auto;
+  color: #ece8f6;
+  font-family: ui-monospace, 'JetBrains Mono', Consolas, monospace;
+  font-size: 15px;
+  line-height: 1.65;
+  tab-size: 4;
+}
+
+.answer {
+  flex: 1;
+  min-width: 0;
+}
+
+.codeAnswer {
+  display: block;
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  white-space: pre;
+  padding: 8px 12px;
+  background: #0d0b14;
+  border-radius: 8px;
+  color: #ece8f6;
+  font-family: ui-monospace, 'JetBrains Mono', Consolas, monospace;
+  font-size: 14px;
+  line-height: 1.6;
+  tab-size: 4;
+  text-align: left;
+}

@@ -24,6 +24,15 @@
   }
 }
 
+/* Code answers are long: one answer per row, at every width */
+.options.codeOptions {
+  grid-template-columns: 1fr;
+}
+
+.codeOptions .option {
+  align-items: flex-start;
+}
+
 .option {
   display: flex;
   align-items: center;

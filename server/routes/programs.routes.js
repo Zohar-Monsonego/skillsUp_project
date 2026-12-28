@@ -13,6 +13,8 @@ import {
   deleteProgram,
   uploadTopicPdf,
   importQuestions,
+  listTopicQuestions,
+  saveTopicQuestions,
 } from '../controllers/programs.controller.js';
 
 const router = Router();
@@ -27,5 +29,8 @@ router.put('/:id', owner, updateProgram);
 router.delete('/:id', owner, deleteProgram);
 router.post('/:id/topics/:topicId/pdf', owner, uploadPdf, uploadTopicPdf);
 router.post('/:id/topics/:topicId/questions', owner, uploadJson, importQuestions);
+// The question editor: read the topic's questions, and save the new, changed and deleted ones
+router.get('/:id/topics/:topicId/questions', owner, listTopicQuestions);
+router.put('/:id/topics/:topicId/questions', owner, saveTopicQuestions);
 
 export default router;

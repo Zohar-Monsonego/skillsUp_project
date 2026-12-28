@@ -4,6 +4,7 @@ import styles from './Results.module.css';
 import MistakeReview from './MistakeReview.jsx';
 export default function Results({
   result,
+  programId,
   onBack,
   onPracticeAgain
 }) {
@@ -143,7 +144,7 @@ export default function Results({
       </div>
 
       {/* Mistakes summary */}
-     <MistakeReview mistakes={mistakes} />
+     <MistakeReview mistakes={mistakes} programId={programId} />
 
       {/* Navigation */}
       <div className={styles.actions}>

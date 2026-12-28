@@ -1,0 +1,42 @@
+.action {
+  margin-top: var(--space-2);
+}
+
+.root {
+  margin-top: var(--space-2);
+  padding: var(--space-2);
+  background: var(--color-highlight);
+  border: 1px solid var(--color-border-chip);
+  border-radius: var(--radius-md);
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0 0 var(--space-1);
+  color: var(--color-text-accent);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.text {
+  margin: 0;
+  color: var(--color-text-soft);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  /* The AI writes lists with new lines */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.error p {
+  margin: 0;
+}

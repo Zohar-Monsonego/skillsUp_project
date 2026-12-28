@@ -31,6 +31,17 @@ export const MAX_QUIZ_QUESTIONS = 10;
 export const OPTIONS_PER_QUESTION = 4;
 export const DEFAULT_TARGET_SCORE = 80;
 
+// The languages a question's code may be in: the key is what the server keeps
+// (server/constants.js CODE_LANGUAGES), the value is what the page shows
+export const CODE_LANGUAGES = {
+  python: 'Python',
+  javascript: 'JavaScript',
+  java: 'Java',
+  csharp: 'C#',
+  sql: 'SQL',
+};
+export const DEFAULT_CODE_LANGUAGE = 'python';
+
 // The server returns the key, for example 'practice'. The text and color come from here.
 export const SKILL_STATUS = {
   achieved: { label: 'Achieved', color: 'var(--color-achieved)' },
@@ -53,6 +64,7 @@ export const QUERY_KEYS = {
   me: ['me'],
   programs: ['programs'],
   program: (id) => ['programs', id],
+  topicQuestions: (programId, topicId) => ['programs', programId, 'topics', topicId, 'questions'],
   analytics: (programId) => ['programs', programId, 'analytics'],
   studentReport: (programId, studentId) => ['programs', programId, 'students', studentId],
   dashboard: ['dashboard'],

@@ -194,6 +194,7 @@ function QuizSession({ programId, type, topicId, skillId, attempt, onPracticeAga
       <main className="page">
         <Results
           result={result}
+          programId={programId}
           onBack={() => navigate(PATHS.student)}
           onPracticeAgain={onPracticeAgain}
         />
@@ -322,6 +323,7 @@ function QuizSession({ programId, type, topicId, skillId, attempt, onPracticeAga
         onSelect={handleSelect}
         feedback={isPractice ? currentFeedback : undefined}
         checking={checking}
+        programId={programId}
       />
 
       {checkMutation.isError && !currentFeedback && (

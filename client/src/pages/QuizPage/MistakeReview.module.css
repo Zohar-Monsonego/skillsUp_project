@@ -87,6 +87,19 @@
   overflow-wrap: anywhere;
 }
 
+/* The letter, then the answer (text or a code block) */
+.optionLabel {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+}
+
+/* Code answers are long: one answer per row */
+.options.codeOptions {
+  grid-template-columns: 1fr;
+}
+
 .correct {
   background: rgba(74, 222, 128, 0.08);
   border-color: #4ade80;
