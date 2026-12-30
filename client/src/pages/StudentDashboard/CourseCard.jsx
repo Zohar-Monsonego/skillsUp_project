@@ -7,6 +7,7 @@ import { formatScore, SKILL_STATUS, PATHS } from '../../constants.js';
 import { ArrowRight, BookOpen, Layers } from 'lucide-react';
 import { useNavigate } from 'react-router';
 import Button from '../../components/Button.jsx';
+import Tooltip from '../../components/Tooltip.jsx';
 import { useState } from 'react';
 import MaterialsModal from './MaterialsModal.jsx';
 
@@ -66,13 +67,15 @@ export default function CourseCard({ program }) {
             >
               <BookOpen size={20} />
             </Button>
-            <Button
-              variant="iconPrimary"
-              aria-label={`Practice ${topic.name}`}
-              onClick={() => navigate(PATHS.topicQuiz(program._id, topic._id))}
-            >
-              <ArrowRight size={20} />
-            </Button>
+            <Tooltip text="Practice this topic">
+              <Button
+                variant="iconPrimary"
+                aria-label={`Practice ${topic.name}`}
+                onClick={() => navigate(PATHS.topicQuiz(program._id, topic._id))}
+              >
+                <ArrowRight size={20} />
+              </Button>
+            </Tooltip>
           </div>
         ))}
 
@@ -84,7 +87,7 @@ export default function CourseCard({ program }) {
 
         <div className={styles.start}>
           <Button onClick={() => navigate(PATHS.quiz(program._id))}>
-            Start practice
+            Start test
             <ArrowRight size={20} />
           </Button>
         </div>
