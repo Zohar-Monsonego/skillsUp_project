@@ -1,5 +1,7 @@
 // Owner: Dev C (ג)
-// Bottom of the student home: every skill of one course, with a bar and a status.
+// Bottom of the student home: every skill of one course, with a bar and a score.
+// The status is shown by color (with a legend on top), so every row is one line high
+// and the rows of the three columns stay level.
 
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
@@ -7,8 +9,11 @@ import { ArrowRight } from 'lucide-react';
 import Card from '../../components/Card.jsx';
 import Button from '../../components/Button.jsx';
 import ProgressBar from '../../components/ProgressBar.jsx';
-import { SKILL_STATUS, PATHS } from '../../constants.js';
+import { SKILL_STATUS, PATHS, formatScore } from '../../constants.js';
 import styles from './SkillProgress.module.css';
+
+// The order of the legend, from best to not tested yet
+const LEGEND = ['achieved', 'practice', 'reinforcement', 'not-tested'];
 
 export default function SkillProgress({ programs }) {
   // Hooks come first, before any early return
@@ -40,10 +45,22 @@ export default function SkillProgress({ programs }) {
           </div>
         </div>
 
+        {/* What each color means, said once instead of next to every skill */}
+        <ul className={styles.legend}>
+          {LEGEND.map((key) => (
+            <li key={key}>
+              <span className={styles.dot} style={{ background: SKILL_STATUS[key].color }} />
+              {SKILL_STATUS[key].label}
+            </li>
+          ))}
+        </ul>
+
         <div className={styles.topics}>
           {selected.topics.map((topic) => (
             <div key={topic._id} className={styles.topic}>
-              <h3 className={styles.topicName}>{topic.name}</h3>
+              <h3 className={styles.topicName} title={topic.name}>
+                {topic.name}
+              </h3>
 
               {topic.skills.map((skill) => {
                 const status = SKILL_STATUS[skill.status];
@@ -51,10 +68,16 @@ export default function SkillProgress({ programs }) {
                 return (
                   <div key={skill._id} className={styles.skill}>
                     <div className={styles.skillInfo}>
-                      <div className="row-between">
-                        <span>{skill.name}</span>
+                      <div className={styles.skillRow}>
+                        <span className={styles.skillName} title={skill.name}>
+                          {skill.name}
+                        </span>
                         <span className={styles.skillScore} style={{ color: status.color }}>
-                          {skill.score === null ? status.label : `${skill.score}% • ${status.label}`}
+                          {formatScore(skill.score)}
+                          {/* The color says the status; screen readers hear it in words */}
+                          {skill.score !== null && (
+                            <span className={styles.srOnly}> {status.label}</span>
+                          )}
                         </span>
                       </div>
 
