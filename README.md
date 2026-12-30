@@ -79,6 +79,7 @@ Vite forwards `/api` and `/uploads` to the server, so the client needs no server
 | --- | --- | --- |
 | `server` | `npm run dev` | Start the server and restart it on changes |
 | `server` | `npm start` | Start the server |
+| `server` | `npm test` | Run the server tests, with a temporary MongoDB (no `.env` needed; the first run downloads MongoDB) |
 | `server` | `npm run seed` | Fill the database with demo data (see below) |
 | `server` | `npm run seed:dev` | Add one published program with join code `TEST01` (sign up as a teacher first) |
 | `client` | `npm run dev` | Start the Vite dev server |
@@ -261,6 +262,7 @@ Read [CONVENTIONS.md](CONVENTIONS.md) and [docs/WORKFLOW.md](docs/WORKFLOW.md) b
 - Every morning, merge the latest `main` into your branch.
 - Push your branch every day by 20:00.
 - Merge into `main` only through a Pull Request, after a teammate has reviewed and run the code.
+- Every Pull Request runs the CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)): the client build and the server tests. Merge only when it is green.
 - Need to change a file another developer owns? Ask her first. The owner is written at the top of each file.
 
 ```bash
