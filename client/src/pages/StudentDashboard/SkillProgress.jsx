@@ -8,6 +8,7 @@ import { useNavigate } from 'react-router';
 import { ArrowRight } from 'lucide-react';
 import Card from '../../components/Card.jsx';
 import Button from '../../components/Button.jsx';
+import Tooltip from '../../components/Tooltip.jsx';
 import ProgressBar from '../../components/ProgressBar.jsx';
 import { SKILL_STATUS, PATHS, formatScore } from '../../constants.js';
 import styles from './SkillProgress.module.css';
@@ -90,13 +91,15 @@ export default function SkillProgress({ programs }) {
                     </div>
 
                     {/* Focused practice on this skill, whatever its status */}
-                    <Button
-                      variant="iconPrimary"
-                      aria-label={`Focused practice: ${skill.name}`}
-                      onClick={() => navigate(PATHS.focusedQuiz(selected._id, skill._id))}
-                    >
-                      <ArrowRight size={20} />
-                    </Button>
+                    <Tooltip text="Practice this skill">
+                      <Button
+                        variant="iconPrimary"
+                        aria-label={`Focused practice: ${skill.name}`}
+                        onClick={() => navigate(PATHS.focusedQuiz(selected._id, skill._id))}
+                      >
+                        <ArrowRight size={20} />
+                      </Button>
+                    </Tooltip>
                   </div>
                 );
               })}
