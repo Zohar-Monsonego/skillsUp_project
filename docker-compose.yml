@@ -1,0 +1,34 @@
+# Two containers: MongoDB, and the app (Express + built React client).
+#   docker compose up --build    -> everything, at http://localhost:4000
+#   docker compose up mongo      -> only MongoDB, for local development with npm run dev
+services:
+  mongo:
+    image: mongo:8
+    restart: unless-stopped
+    # Open on the computer too, so npm run dev can use mongodb://127.0.0.1:27017/skillsup
+    ports:
+      - '27017:27017'
+    volumes:
+      - mongo-data:/data/db # the data stays after the container is removed
+    healthcheck:
+      test: ['CMD', 'mongosh', '--quiet', '--eval', "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    restart: unless-stopped
+    env_file: server/.env # JWT_SECRET, GOOGLE_CLIENT_ID, OPENAI_API_KEY...
+    environment:
+      # Inside Docker the database is reached by its service name, not localhost
+      MONGODB_URI: mongodb://mongo:27017/skillsup
+      PORT: 4000
+    ports:
+      - '4000:4000'
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+volumes:
+  mongo-data:

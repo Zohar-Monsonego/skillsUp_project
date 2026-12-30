@@ -73,6 +73,27 @@ npm run dev
 
 Vite forwards `/api` and `/uploads` to the server, so the client needs no server URL.
 
+### Running with Docker
+
+Needs [Docker Desktop](https://www.docker.com/products/docker-desktop/) and the two `.env` files above. MongoDB runs in its own container, so it does not need to be installed.
+
+```bash
+docker compose up --build    # build and start everything
+```
+
+- App (the production build): http://localhost:4000
+- Add `http://localhost:4000` to the Authorized JavaScript origins of the Google client, or Google sign-in will fail there.
+
+| Command | What it does |
+|---|---|
+| `docker compose up mongo -d` | Only MongoDB, in the background; use it with `npm run dev` and `MONGODB_URI=mongodb://127.0.0.1:27017/skillsup` |
+| `docker compose exec app npm run seed` | Fill the Docker database with demo data |
+| `docker compose logs -f app` | Show the server's output |
+| `docker compose down` | Stop the containers (the data stays) |
+| `docker compose down -v` | Stop them and delete the database |
+
+Inside Docker the server uses `mongodb://mongo:27017/skillsup` whatever `server/.env` says; the other values come from `server/.env`. After changing code, run `docker compose up --build` again.
+
 ### Scripts
 
 | Folder | Command | What it does |

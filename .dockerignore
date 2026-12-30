@@ -1,0 +1,14 @@
+# Files Docker does not copy into the image
+**/node_modules
+**/dist
+.git
+.github
+.vscode
+.idea
+docs
+*.log
+
+# Server secrets are passed when the container starts (env_file in docker-compose.yml), never baked into the image.
+# client/.env is copied on purpose: Vite needs VITE_GOOGLE_CLIENT_ID at build time, and it is public anyway.
+server/.env
+server/uploads
