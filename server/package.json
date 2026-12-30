@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "node --watch server.js",
     "start": "node server.js",
+    "test": "node --test",
     "seed": "node seed/seed.js",
     "seed:dev": "node seed/devProgram.js"
   },
@@ -20,5 +21,8 @@
     "mongoose": "^9.13.6",
     "multer": "^2.5.0",
     "openai": "^7.77.0"
+  },
+  "devDependencies": {
+    "mongodb-memory-server": "^12.1.0"
   }
 }
