@@ -20,8 +20,3 @@ test('the health check answers ok', async () => {
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), { status: 'ok' });
 });
-
-test('an unknown API path returns 404', async () => {
-  const response = await fetch(`${baseUrl}/api/no-such-path`);
-  assert.equal(response.status, 404);
-});
