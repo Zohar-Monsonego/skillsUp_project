@@ -1,4 +1,4 @@
-/* Owner: Dev C (ג) */
+/* Owner: Dev C */
 
 .root {
 }
@@ -7,6 +7,36 @@
   display: grid;
   grid-template-columns: 1.6fr 1fr 1fr 1.6fr;
   gap: 20px;
+}
+
+/* No card may be wider than its column, whatever is inside it */
+.row > * {
+  min-width: 0;
+}
+
+/* A narrower screen: two rows of two cards */
+@media (max-width: 1100px) {
+  .row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* A phone: mastery and the recommendation get a whole row each,
+   the two small numbers sit side by side between them */
+@media (max-width: 768px) {
+  .row {
+    gap: var(--space-2);
+  }
+
+  .row > :nth-child(1),
+  .row > :nth-child(4) {
+    grid-column: 1 / -1;
+  }
+
+  .control_card {
+    gap: var(--space-3);
+    width: 100%;
+  }
 }
 
 .control_card {

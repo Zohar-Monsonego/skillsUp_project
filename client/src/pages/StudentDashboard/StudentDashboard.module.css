@@ -1,4 +1,4 @@
-/* Owner: Dev C (ג) */
+/* Owner: Dev C*/
 
 .root {
 }
@@ -40,9 +40,22 @@
   }
 }
 
+/* A tablet: with the sidebar beside them two cards are too narrow for the topic names,
+   so one card and a good part of the next */
+@media (max-width: 960px) {
+  .courses {
+    grid-auto-columns: 75%;
+  }
+}
+
 /* A phone: one card and the edge of the next, so it is clear there is more */
 @media (max-width: 768px) {
   .courses {
     grid-auto-columns: 85%;
   }
+}
+
+/* "My progress by skill": the sidebar's My Progress scrolls here, with a little room above */
+.progress {
+  scroll-margin-top: var(--space-3);
 }
