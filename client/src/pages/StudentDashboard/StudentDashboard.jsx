@@ -2,11 +2,11 @@
 
 import SummaryCards from './SummaryCards.jsx';
 import CourseCard from './CourseCard.jsx';
-import MaterialsModal from './MaterialsModal.jsx';
 import SkillProgress from './SkillProgress.jsx';
 import styles from './StudentDashboard.module.css';
 import Sidebar from '../../components/Sidebar.jsx';
-import { House } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ChartColumn, House } from 'lucide-react';
 import EmptyState from '../../components/EmptyState.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useAssistant } from '../../context/AssistantContext.jsx';
@@ -23,7 +23,45 @@ export default function StudentDashboard() {
   });
 
   const { user, logout } = useAuth();
-  const items = [{ label: 'Home', icon: House, active: true, onClick: () => {} }];
+
+  // The top of the page, and the "My progress by skill" section, for the sidebar to scroll to
+  const topRef = useRef(null);
+  const progressRef = useRef(null);
+  // true while the progress section fills the upper half of the screen: My Progress is lit then
+  const [progressInView, setProgressInView] = useState(false);
+
+  const hasPrograms = Boolean(data?.programs?.length);
+
+  useEffect(() => {
+    const section = progressRef.current;
+    if (!section) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setProgressInView(entry.isIntersecting),
+      { rootMargin: '0px 0px -50% 0px' },
+    );
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, [hasPrograms]);
+
+  function scrollTo(ref) {
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    ref.current?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+  }
+
+  const items = [
+    { label: 'Home', icon: House, active: !progressInView, onClick: () => scrollTo(topRef) },
+    // Only when there is something to show there
+    ...(hasPrograms
+      ? [
+          {
+            label: 'My Progress',
+            icon: ChartColumn,
+            active: progressInView,
+            onClick: () => scrollTo(progressRef),
+          },
+        ]
+      : []),
+  ];
 
   // The AI tutor opens from the button in the corner (AssistantWidget), about one of the courses
   const programs = data?.programs ?? [];
@@ -49,7 +87,7 @@ export default function StudentDashboard() {
   function renderHome() {
     return (
       <>
-        <div className="row-between">
+        <div className="row-between" ref={topRef}>
           <div>
             <h1>{`Welcome back, ${user?.name?.split(' ')[0]}`}</h1>
             <p className="muted">Pick a course and go straight to practice</p>
@@ -78,7 +116,11 @@ export default function StudentDashboard() {
           </div>
         )}
 
-        {data && <SkillProgress programs={data.programs} />}
+        {hasPrograms && (
+          <div ref={progressRef} id="my-progress" className={styles.progress}>
+            <SkillProgress programs={data.programs} />
+          </div>
+        )}
       </>
     );
   }

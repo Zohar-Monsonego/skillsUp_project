@@ -1,4 +1,4 @@
-/* Owner: Dev C (×’) */
+/* Owner: Dev C*/
 
 .wrap {
   position: relative;
@@ -44,6 +44,34 @@
 .wrap:focus-within .tip {
   opacity: 1;
   transform: translate(-50%, 0);
+}
+
+/* The buttons with a tooltip sit at the right edge of their card,
+   so on a narrow screen the tooltip opens to the left and does not go off the screen */
+@media (max-width: 768px) {
+  .tip {
+    left: auto;
+    right: 0;
+    transform: translateY(4px);
+  }
+
+  .tip::after {
+    left: auto;
+    right: 12px;
+    transform: none;
+  }
+
+  .wrap:hover .tip,
+  .wrap:focus-within .tip {
+    transform: none;
+  }
+}
+
+/* A touch screen has no hover: the tooltip would only flash after a tap */
+@media (hover: none) {
+  .tip {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
