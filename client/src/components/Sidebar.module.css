@@ -76,12 +76,16 @@
 }
 
 @media (max-width: 768px) {
-  /* A phone: a bar at the top. Logo and Logout on the first row, the menu on the second */
+  /* A phone: a bar at the top.
+     First row: the logo, and Logout small on the right.
+     Second row: the menu as tabs of the same width, icon above the name, all in one line. */
   .sidebar {
     flex-flow: row wrap;
     align-items: center;
+    row-gap: var(--space-2);
+    column-gap: 6px;
     width: 100%;
-    padding: var(--space-2);
+    padding: 12px var(--space-2);
     border-right: 0;
     border-bottom: 1px solid var(--color-border);
     position: static;
@@ -90,16 +94,47 @@
 
   .logo {
     order: 0;
-    flex: 1 0 calc(100% - 140px);
+    /* Leaves room only for Logout, so the menu goes down to its own row */
+    flex: 1 0 calc(100% - 130px);
     margin-bottom: 0;
+  }
+
+  .logo svg {
+    width: 28px;
+    height: 28px;
+  }
+
+  .skills_style,
+  .up_style {
+    font-size: 20px;
   }
 
   .logout {
     order: 1;
     margin-top: 0;
+    min-height: 36px;
+    padding: 0 10px;
+    gap: 6px;
+    font-size: var(--text-sm);
+  }
+
+  .logout svg {
+    width: 18px;
+    height: 18px;
   }
 
   .item:not(.logout) {
     order: 2;
+    /* Too wide to stay on the first row; the tabs share the second row equally */
+    flex: 1 1 28%;
+    min-width: 0;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    min-height: 56px;
+    padding: 6px 4px;
+    font-size: 13px;
+    text-align: center;
+    white-space: nowrap;
   }
 }
